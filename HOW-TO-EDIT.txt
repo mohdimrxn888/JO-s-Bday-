@@ -1,0 +1,48 @@
+PLAYER JO · LEVEL 21  —  how to edit the site
+=============================================
+
+Almost everything is in ONE file:  js/config.js
+Open it in Notepad / VS Code, change the text, save, refresh the browser.
+
+SECRET CODE ............ passcode: "2911"   (hint text: passcodeHint)
+
+MISSION 01  SECRET MESSAGE
+  loveCombo ............ the buttons he must press to fill the love meter
+                         (A B X Y UP DOWN LEFT RIGHT LB RB)
+  coverLine ............ the 3 lines on the green card
+  secretLetter ......... the letter typed out inside the controller card
+                         (\n\n = new paragraph)
+  letterSignoff ........ "Love you, the squad"
+
+MISSION 02  PLAYER SELECT
+  playerPhoto, playerClass, stats (value > 100 shows MAX+), perks
+  heads ................ the sticker heads with party hats (assets/cutouts/)
+
+MISSION 03  MEMORY VAULT
+  memories ............. { src: "assets/photos/xxx.jpg", caption: "..." }
+                         src: "" = empty save slot. Delete a block to remove it.
+
+MISSION 04  SOUNDTRACK
+  songs ................ put mp3s in assets/music/ (song1.mp3 ... song4.mp3)
+                         and change title / artist
+
+MISSION 05  UNO CARDS
+  friends .............. name, photo (duo pic, "" = "coming soon"), message
+
+MISSION 06  CUTSCENE
+  video ................ put the montage at assets/video/birthday-wish.mp4
+
+FINAL LEVEL
+  credits, finale.line, finale.note
+
+TO RUN LOCALLY
+  Double-clicking index.html mostly works, but songs/video behave best with a
+  local server:  python -m http.server 8765  (inside this folder)
+  then open http://127.0.0.1:8765/
+
+TIPS
+  • The unlock is remembered until the tab is closed. Open a new tab to see
+    the lock screen again.
+  • Keyboard on the lock screen: digits, Backspace, Enter, arrows.
+  • Keyboard on the controller: A B X Y, arrows, Q = LB, E = RB.
+  • A real Xbox controller plugged in (or Bluetooth) works too.

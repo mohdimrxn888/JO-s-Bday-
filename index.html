@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PLAYER JO · LEVEL 21</title>
+  <meta name="theme-color" content="#07110a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23107c10'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Arial' font-weight='900' font-size='44' fill='white'%3EJO%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=Nunito:wght@600;800;900&family=Gochi+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="locked">
+
+  <svg class="defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="outline" x="-25%" y="-25%" width="150%" height="150%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="4.5" result="d" />
+        <feFlood flood-color="#ffffff" />
+        <feComposite in2="d" operator="in" result="w" />
+        <feMerge><feMergeNode in="w" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <filter id="glitter" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="n" />
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  16 0 0 0 -11.2" result="sp" />
+        <feComposite in="sp" in2="SourceGraphic" operator="in" result="spk" />
+        <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="spk" /></feMerge>
+      </filter>
+      <linearGradient id="chromeG" x1="0" y1="0" x2=".35" y2="1">
+        <stop offset="0" stop-color="#fdfdfd" /><stop offset=".2" stop-color="#9aa0a8" /><stop offset=".4" stop-color="#f4f5f7" />
+        <stop offset=".6" stop-color="#5d636b" /><stop offset=".8" stop-color="#e6e8eb" /><stop offset="1" stop-color="#737981" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- animated game background -->
+  <div id="bg" aria-hidden="true">
+    <div class="bg-sky"></div>
+    <div class="bg-orb o1"></div><div class="bg-orb o2"></div><div class="bg-orb o3"></div>
+    <div class="bg-grid"></div>
+    <canvas id="pixels"></canvas>
+    <div class="bg-scan"></div>
+  </div>
+
+  <!-- =================== BOOT / LOCK =================== -->
+  <section id="boot" aria-label="Enter the secret code">
+    <div class="boy" id="boy">
+      <div class="boy__screen-wrap">
+        <div class="boy__power"><i></i> POWER</div>
+        <div class="boy__screen" id="screen">
+          <div class="scr scr--logo" id="scrLogo"><b>JO·BOY</b><small>™ LEVEL 21 EDITION</small></div>
+          <div class="scr scr--code" id="scrCode" hidden>
+            <p class="px">PLAYER 1: JO</p>
+            <p class="px dim" id="codeLabel">ENTER SECRET CODE</p>
+            <div class="slots" id="slots"><span></span><span></span><span></span><span></span></div>
+            <p class="px tiny" id="codeMsg">&nbsp;</p>
+          </div>
+          <div class="scr scr--load" id="scrLoad" hidden>
+            <p class="px">CODE ACCEPTED ♥</p>
+            <div class="loadbar"><i id="loadFill"></i></div>
+            <p class="px tiny" id="loadTxt">LOADING JO'S BIRTHDAY…</p>
+            <p class="px blink" id="pressStart" hidden>▶ PRESS START</p>
+          </div>
+        </div>
+        <p class="boy__brand">JO·BOY <span>COLOR</span></p>
+      </div>
+      <div class="boy__keys" id="keys"></div>
+      <div class="boy__ctrls">
+        <div class="dpad" id="bootDpad">
+          <button type="button" data-d="UP" aria-label="up"></button>
+          <button type="button" data-d="LEFT" aria-label="left"></button>
+          <i></i>
+          <button type="button" data-d="RIGHT" aria-label="right"></button>
+          <button type="button" data-d="DOWN" aria-label="down"></button>
+        </div>
+        <div class="ab">
+          <button type="button" class="ab__b" data-b="B" aria-label="B: delete">B</button>
+          <button type="button" class="ab__a" data-b="A" aria-label="A: ok">A</button>
+        </div>
+      </div>
+      <div class="boy__pills">
+        <button type="button" data-b="SELECT"><i></i>SELECT</button>
+        <button type="button" data-b="START" id="startBtn"><i></i>START</button>
+      </div>
+      <div class="boy__grill"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <p class="boot__hint">tip: SELECT = hint · type on your keyboard works too</p>
+  </section>
+
+  <!-- =================== HUD =================== -->
+  <header id="hud" aria-label="player status">
+    <div class="hud__p"><span class="hud__av" id="hudAv"></span><span><b>JO</b><small>LV 21</small></span></div>
+    <div class="hud__xp"><small>XP</small><div class="hud__bar"><i id="xpFill"></i></div></div>
+    <div class="hud__hearts" id="hudHearts"></div>
+    <div class="hud__score"><span class="coin-ico"></span><b id="score">0000</b></div>
+  </header>
+
+  <!-- floating collectibles -->
+  <div id="loot" aria-hidden="true"></div>
+
+  <!-- =================== THE GAME =================== -->
+  <main id="site" aria-hidden="true">
+
+    <!-- MISSION 01: SECRET MESSAGE -->
+    <section id="secret" class="page">
+      <div class="intro">
+        <p class="px glow-g blink-slow">★ SPECIAL DELIVERY ★</p>
+        <h1 class="intro__t">HAPPY <span class="g">21<sup>st</sup></span>, JO!</h1>
+        <p class="intro__s">there's a secret message inside… but it's locked 🔒</p>
+      </div>
+      <div class="mission">
+        <div class="lovecard reveal" id="loveCard">
+          <div class="lovecard__txt" id="coverLine"></div>
+          <div class="lovecard__art" id="consoleArt"></div>
+          <div class="lovecard__lock" id="coverLock"><span>🔒</span>LOCKED</div>
+        </div>
+        <div class="unlock reveal">
+          <div class="meter">
+            <div class="meter__top"><span class="px">LOVE METER</span><span class="px" id="meterPct">0%</span></div>
+            <div class="meter__bar"><i id="meterFill"></i><span class="meter__heart">♥</span></div>
+          </div>
+          <p class="px tiny combo-label">PRESS THE COMBO TO UNLOCK</p>
+          <div class="combo" id="combo"></div>
+          <div class="pad-wrap" id="padWrap"></div>
+          <p class="hint-line" id="padHint">tap the buttons on the controller · keyboard: A B X Y, arrows, Q/E · or plug in a real controller 🎮</p>
+        </div>
+      </div>
+      <!-- the controller card that opens -->
+      <div class="cc-stage" id="ccStage" hidden>
+        <div class="cc" id="cc">
+          <div class="cc__top" id="ccTop">
+            <div class="cc__face cc__front">
+              <svg class="cc__shoulders" viewBox="0 0 560 90" preserveAspectRatio="none"><path d="M0 90 V64 C0 20 40 0 92 6 C140 12 170 30 200 30 H360 C390 30 420 12 468 6 C520 0 560 20 560 64 V90 Z" /></svg>
+              <div class="cc__body cc__body--top">
+                <span class="cc__badge l">21</span><span class="cc__badge r">21</span>
+                <p class="cc__lvl">LEVEL <b>21</b> UNLOCKED!</p>
+                <p class="cc__since">AWESOME SINCE <b id="ccYear">2005</b></p>
+              </div>
+            </div>
+            <div class="cc__face cc__back">
+              <div class="cc__cover"><span>FOR PLAYER JO</span><b>▶ OPENING…</b></div>
+            </div>
+          </div>
+          <div class="cc__bottom">
+            <div class="cc__body cc__body--bot">
+              <p class="cc__date" id="ccDate"></p>
+              <p class="cc__hb">HAPPY BIRTHDAY <span id="ccName">JOSEPH</span>,</p>
+              <div class="cc__letter" id="ccLetter"></div>
+              <p class="cc__sign" id="ccSign"></p>
+            </div>
+            <svg class="cc__grips" viewBox="0 0 560 130" preserveAspectRatio="none"><path d="M0 0 H560 V30 C566 90 540 130 486 128 C446 126 424 100 400 70 H160 C136 100 114 126 74 128 C20 130 -6 90 0 30 Z" /></svg>
+            <span class="cc__candle l">21</span><span class="cc__candle r">21</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION 02: PLAYER SELECT -->
+    <section id="player" class="page">
+      <header class="sec-head reveal"><p class="px">MISSION 02</p><h2>CHOOSE YOUR PLAYER</h2></header>
+      <div class="select reveal">
+        <div class="select__stage">
+          <div class="platform"></div>
+          <div class="chibi" id="chibi" title="tap me"></div>
+          <p class="px tiny tap-me">TAP JO TO SWAP HATS</p>
+        </div>
+        <div class="pcard" id="pcard">
+          <div class="pcard__photo"><img id="playerPhoto" alt="JO" /><span class="pcard__holo"></span></div>
+          <div class="pcard__info">
+            <p class="px tiny dim">PLAYER 1</p>
+            <h3 id="pName"></h3>
+            <p class="pcard__class" id="pClass"></p>
+            <div class="stats" id="stats"></div>
+            <ul class="perks" id="perks"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="inv reveal">
+        <p class="px">INVENTORY</p>
+        <div class="inv__grid" id="inv"></div>
+      </div>
+      <div class="skins reveal">
+        <p class="px">SKINS UNLOCKED <span class="dim">· tap to swap hats</span></p>
+        <div class="skins__row" id="skins"></div>
+      </div>
+    </section>
+
+    <!-- MISSION 03: MEMORY VAULT -->
+    <section id="vault" class="page">
+      <header class="sec-head reveal"><p class="px">MISSION 03</p><h2>MEMORY VAULT</h2><p class="sub">save files from our run so far · drag them around · tap to open</p></header>
+      <div class="wall" id="wall"></div>
+      <div class="center reveal"><button class="btn" id="shuffleBtn" type="button">SHUFFLE ↻</button></div>
+    </section>
+
+    <!-- MISSION 04: SOUNDTRACK -->
+    <section id="ost" class="page">
+      <header class="sec-head reveal"><p class="px">MISSION 04</p><h2>JO'S SOUNDTRACK</h2><p class="sub">because he's never without his music</p></header>
+      <div class="ost reveal">
+        <div class="disc" id="disc"><span>JO</span></div>
+        <div class="gb" id="gb">
+          <div class="gb__screen">
+            <div class="gb__lcd">
+              <p class="px tiny">NOW PLAYING</p>
+              <div class="marq"><span id="trackTitle">—</span></div>
+              <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="gb__bar" id="seek"><i id="seekFill"></i></div>
+              <p class="px tiny gb__time"><span id="tCur">0:00</span><span id="tDur">0:00</span></p>
+            </div>
+          </div>
+          <div class="gb__ctrls">
+            <div class="dpad dpad--y" id="gbDpad">
+              <button type="button" data-d="UP" aria-label="volume up"></button>
+              <button type="button" data-d="LEFT" aria-label="previous"></button>
+              <i></i>
+              <button type="button" data-d="RIGHT" aria-label="next"></button>
+              <button type="button" data-d="DOWN" aria-label="volume down"></button>
+            </div>
+            <div class="gb__ab">
+              <button type="button" class="gb__btn gb__btn--pink" id="gbB" aria-label="previous">◀◀</button>
+              <button type="button" class="gb__btn gb__btn--green" id="playBtn" aria-label="play">▶</button>
+            </div>
+          </div>
+          <p class="px tiny gb__help">◀ ▶ CHANGE TRACK · ▲ ▼ VOLUME · GREEN = PLAY</p>
+        </div>
+        <ol class="tracks" id="tracks"></ol>
+      </div>
+      <p class="hint-line" id="musicNote"></p>
+    </section>
+
+    <!-- MISSION 05: SQUAD CARDS -->
+    <section id="squad" class="page">
+      <header class="sec-head reveal"><p class="px">MISSION 05</p><h2>DRAW A CARD</h2><p class="sub">the squad dealt you 7 cards · tap to flip, tap again to read</p></header>
+      <div class="deck" id="deck"></div>
+    </section>
+
+    <!-- MISSION 06: CUTSCENE -->
+    <section id="cutscene" class="page">
+      <header class="sec-head reveal"><p class="px">MISSION 06</p><h2>CUTSCENE UNLOCKED</h2><p class="sub">one long birthday wish, from all of us</p></header>
+      <div class="tv reveal">
+        <div class="tv__screen">
+          <video id="video" controls playsinline preload="metadata"></video>
+          <div class="tv__empty" id="videoEmpty">
+            <div class="tv__play">▶</div>
+            <p class="px">INSERT CUTSCENE</p>
+            <small>add it as assets/video/birthday-wish.mp4</small>
+          </div>
+        </div>
+        <div class="tv__stand"></div>
+      </div>
+    </section>
+
+    <!-- FINAL LEVEL -->
+    <section id="final" class="page">
+      <header class="sec-head reveal"><p class="px glow-r">FINAL LEVEL</p><h2>MAKE A WISH</h2><p class="sub" id="cakeHint">tap each flame to blow it out</p></header>
+      <div class="cake reveal" id="cake"></div>
+      <div class="center"><button class="btn btn--ghost" id="micBtn" type="button">or blow into your mic 🎤</button></div>
+      <div class="end" id="end" aria-live="polite">
+        <h2 class="end__t" id="endLine"></h2>
+        <div class="end__stars"><span>★</span><span>★</span><span>★</span></div>
+        <p class="end__note" id="endNote"></p>
+        <div class="credits"><div class="credits__roll" id="credits"></div></div>
+        <p class="px blink end__cont">CONTINUE? ▶ LEVEL 22 · LOADING… 365 DAYS</p>
+      </div>
+      <footer class="foot">made with ♥ by the squad · 29.11.2026</footer>
+    </section>
+  </main>
+
+  <!-- overlays -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="x" type="button" data-close aria-label="close">×</button>
+    <button class="nav nav--prev" type="button" data-prev aria-label="previous">◀</button>
+    <figure class="lightbox__card"><img alt="" /><figcaption></figcaption></figure>
+    <button class="nav nav--next" type="button" data-next aria-label="next">▶</button>
+  </div>
+
+  <div class="dialog" id="dialog" hidden>
+    <button class="x" type="button" data-close aria-label="close">×</button>
+    <div class="dialog__card" id="dialogCard"></div>
+    <div class="dialog__box">
+      <div class="dialog__who"><span class="dialog__av" id="dialogAv"></span><b id="dialogName"></b></div>
+      <div class="dialog__text" id="dialogText"></div>
+      <span class="dialog__next">▼</span>
+    </div>
+    <div class="dialog__nav">
+      <button class="btn btn--ghost" type="button" data-prev>◀ PREV</button>
+      <button class="btn btn--ghost" type="button" data-next>NEXT ▶</button>
+    </div>
+  </div>
+
+  <div class="ach" id="ach" aria-live="polite"></div>
+  <button class="mini" id="mini" type="button" aria-label="play / pause music" hidden><span class="mini__disc"></span><span class="mini__txt" id="miniTxt">play music</span></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <audio id="audio" preload="none"></audio>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
