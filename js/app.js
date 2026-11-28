@@ -375,9 +375,13 @@
     if (!lockSong) return;
     const a = lockSong;
     lockSong = null;
-    // fade where the browser allows it (iPhone ignores volume, so there it stops under the START fanfare)
-    if (FIXED_VOLUME) { a.pause(); return; }
-    const t = setInterval(() => { const v = a.volume - 0.1; if (v <= 0.05) { clearInterval(t); a.pause(); } else a.volume = v; }, 70);
+    let t = 0, n = 0;
+    // hard stop: pause, rewind and drop the source so nothing (a pending play(), a late tap) can bring it back
+    const kill = () => { clearInterval(t); try { a.pause(); a.currentTime = 0; a.removeAttribute("src"); a.load(); } catch (e) {} };
+    // iPhone ignores volume, so there it stops at once (under the code-accepted jingle)
+    if (FIXED_VOLUME) { kill(); return; }
+    // quick fade elsewhere, but never more than ~0.5 s even if the browser refuses to change the volume
+    t = setInterval(() => { n++; const v = a.volume - 0.15; if (v <= 0.05 || n >= 8) kill(); else a.volume = v; }, 60);
   }
   const boot = { stage: "logo", code: ["", "", "", ""], pos: 0, busy: false, hint: 0 };
   function initBoot() {
@@ -433,6 +437,7 @@
     await wait(250);
     if (boot.code.join("") === String(C.passcode)) {
       boot.stage = "load";
+      stopLockSong(); // the lock song ends the moment the right code goes in
       $("#scrCode").hidden = true;
       $("#scrLoad").hidden = false;
       sfx.start();
