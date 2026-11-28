@@ -390,6 +390,7 @@
     });
     // no "remember me": the lock screen (code + START) shows on every visit and every refresh
     try { sessionStorage.removeItem("jo-open"); } catch (e) {}
+    if (C.lockHint) $(".boot__hint").textContent = C.lockHint;
     if (C.lockSong) {
       lockSong = new Audio(C.lockSong);
       lockSong.loop = true;
@@ -1109,7 +1110,6 @@
 
   function phoneCopy() {
     if (!matchMedia("(hover: none) and (pointer: coarse)").matches) return;
-    $(".boot__hint").textContent = "🔊 sound on · stuck? press SELECT";
     $("#padHint").textContent = "tap the glowing button on the controller 🎮";
   }
 

@@ -72,7 +72,7 @@ body, button, #boot, #boot *, #padWrap, #padWrap *, .uno, .chibi, #cake { touch-
 #boot { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; align-content: center; gap: .9rem; padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left)); transition: opacity .6s .5s; }
 #boot.out { opacity: 0; pointer-events: none; }
 #boot.gone { display: none; }
-.boot__hint { margin: 0; color: var(--muted); font-size: .8rem; text-align: center; }
+.boot__hint { margin: 0; color: var(--muted); font-size: .8rem; text-align: center; max-width: 34ch; line-height: 1.45; }
 .boy {
   --o: #15171a;
   position: relative; width: min(340px, 88vw, calc((100svh - 90px) / 1.95)); padding: 18px 18px 22px;

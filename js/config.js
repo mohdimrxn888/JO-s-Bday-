@@ -19,10 +19,12 @@ window.BDAY = {
 
   /* ---------- lock screen ---------- */
   passcode: "8018",
-  /* SELECT shows these one after another */
+  /* the hint line under the console */
+  lockHint: "hint: the last 4 digits of the number every aunty wants for her daughter 👀",
+  /* extra hints, one per SELECT press */
   passcodeHint: [
-    "HINT: THE NUMBER EVERY AUNTY WANTS FOR HER DAUGHTER. LAST 4.",
     "STILL STUCK? IT STARTS WITH +91. WE ONLY NEED HOW IT ENDS.",
+    "THE ONE MUMMY CALLS 10 TIMES WHEN YOU DON'T REPLY. LAST 4.",
   ],
   /* plays on the lock screen only (starts on his first tap, stops at START) */
   lockSong: "assets/lock/raise-a-glass-for-joseph.mp3",
