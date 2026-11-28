@@ -19,18 +19,27 @@ window.BDAY = {
 
   /* ---------- lock screen ---------- */
   passcode: "8018",
-  passcodeHint: "LAST 4 DIGITS OF YOUR PHONE NO.",
+  /* SELECT shows these one after another */
+  passcodeHint: [
+    "HINT: THE NUMBER EVERY AUNTY WANTS FOR HER DAUGHTER. LAST 4.",
+    "STILL STUCK? IT STARTS WITH +91. WE ONLY NEED HOW IT ENDS.",
+  ],
+  /* plays on the lock screen only (starts on his first tap, stops at START) */
+  lockSong: "assets/lock/raise-a-glass-for-joseph.mp3",
 
   /* ---------- MISSION 01: the secret message ----------
      He has to hit this button combo on the virtual controller to fill the
      love meter. Buttons: A B X Y UP DOWN LEFT RIGHT LB RB               */
   loveCombo: ["A", "B", "X", "Y", "UP", "UP", "DOWN", "LB", "RB", "A"],
   coverLine: ["we love you more", "than you love", "your xbox"],
-  secretLetter:
-    "Happy birthday, JO! 21 looks good on you.\n\n" +
-    "From late-night study grinds to even later-night gaming sessions, you make everything more fun just by being there. " +
-    "Future Dr. Joseph — we're so proud of you and everything you're working towards.\n\n" +
-    "(✏️ replace this with the squad's real letter in js/config.js → secretLetter)",
+  secretLetter: [
+    "Twenty-one years ago the game pressed START on you, and honestly? None of us were ready.",
+    "You showed up as the quiet guy with the glasses who only spoke when someone asked him something. That lasted about a week. Now you're the loudest rage-baiter in the lobby: you start the chaos, then sit there with the most innocent face, like you've never done anything wrong in your life. Overthinker. Overachiever. Refuses to come second at anything. Somehow, it all works.",
+    "We also see the stuff you don't say out loud. The USMLE grind every single day, the 2 a.m. \"one more chapter\", earphones in, world off. You never make noise about how hard you work, you just keep showing up. Future Dr. Joseph is going to be a good one, because your best stat never shows on any screen: you genuinely care about people, even when you pretend you don't.",
+    "So, your Level 21 side quests: sleep a little more, overthink a lot less, keep the music loud and the roasts coming, lose an argument once in a while (Shreya is keeping score), and yes, Alibaba or Sultan Ahmet is still on the table.",
+    "Whatever boss fight comes next, you're never playing solo. The squad has your back: every level, every restart, every 2 a.m.",
+    "Happy 21st, JO. Game on. 🎮",
+  ].join("\n\n"),
   letterSignoff: "Love you, the squad",
 
   /* ---------- MISSION 02: player select ---------- */
@@ -75,13 +84,10 @@ window.BDAY = {
     { src: "assets/photos/jo-puffer.jpg", caption: "winter fit check" },
     { src: "assets/photos/jo-maroon-tee.jpg", caption: "lost in a playlist" },
     { src: "assets/photos/jo-candid.jpg", caption: "listening face" },
-    { src: "", caption: "empty slot" },
-    { src: "", caption: "empty slot" },
-    { src: "", caption: "empty slot" },
   ],
 
   /* ---------- MISSION 04: soundtrack ----------
-     Put the .mp3 files in assets/music/ with these names (or change them). */
+     Short clips (the best ~45 s of each song) in assets/music/. */
   songs: [
     { title: "Tearin' Up My Heart", artist: "*NSYNC", src: "assets/music/song1.mp3" },
     { title: "Love Nwantiti", artist: "CKay", src: "assets/music/song2.mp3" },
@@ -89,17 +95,34 @@ window.BDAY = {
     { title: "Without Me", artist: "Halsey", src: "assets/music/song4.mp3" },
     { title: "Don't Let Me Down", artist: "The Chainsmokers", src: "assets/music/song5.mp3" },
     { title: "Stay", artist: "The Kid LAROI & Justin Bieber", src: "assets/music/song6.mp3" },
+    { title: "Laugh Now Cry Later", artist: "Drake ft. Lil Durk", src: "assets/music/song7.mp3" },
   ],
 
   /* ---------- MISSION 05: squad UNO cards ----------
-     photo: the duo pic (friend + JO). "" shows a "photo coming soon" card.
+     photo: the duo pic (friend + JO). "" shows a big initial instead.
+     message "" hides that friend's card.
      focus: "x% y%" = the spot in the photo (between the faces) that sits in the middle of the card's oval.
      zoom:  how big the photo is (1 = as tall as the oval; smaller fits more people in).
      message: their letter. Use \n\n for a new paragraph.               */
   friends: [
-    { name: "Imran", photo: "assets/photos/duo-imran.jpg", focus: "34% 25%", zoom: 1.32, message: "✏️ Imran's letter goes here.\n\nOpen js/config.js and paste the message in place of this text." },
-    { name: "Abhin", photo: "", message: "✏️ Abhin's letter goes here.\n\nOpen js/config.js and paste the message in place of this text." },
-    { name: "Samjid", photo: "assets/photos/duo-samjid.jpg", focus: "53% 15%", zoom: 1.4, message: "✏️ Samjid's letter goes here.\n\nOpen js/config.js and paste the message in place of this text." },
+    {
+      name: "Imran", photo: "assets/photos/duo-imran.jpg", focus: "34% 25%", zoom: 1.32,
+      message: [
+        "Many Many happy returns of the day Joseph. May god bless you! stay the same you are..",
+        "i think we need to spend more time together and build better connection..i am seeing you working hard for usmle every day and i really appreciate it! i know you have a good soul and i hope this entire thing will make you happy without feeling cringe haha..",
+        "enjoy your day and lets keep roasting ppl around.",
+        "thankyou for helping me with video production, you have been there with me when i had 2k followers, i do remember every effort you have made for me.",
+        "thanks jo! i love you brother.",
+      ].join("\n\n"),
+    },
+    {
+      name: "Abhin", photo: "",
+      message: "Happy 21st, Jo! 🎂\n\nWishing you a year full of wins: in exams, in games and in life. May all those late nights pay off big. Proud of you, bro. Have a great one! 🙌",
+    },
+    {
+      name: "Samjid", photo: "assets/photos/duo-samjid.jpg", focus: "53% 15%", zoom: 1.4,
+      message: "Happy birthday Jo! 🎉\n\nMay God bless you with good health, happiness and success in everything you do. All the best for USMLE, future Dr. Joseph, you've got this. Stay blessed, brother 🤍",
+    },
     {
       name: "Sayana", photo: "assets/photos/duo-sayana.jpg", focus: "49% 45%", zoom: 0.78,
       message: [
@@ -128,12 +151,16 @@ window.BDAY = {
         "Have the happiest birthday Josephhhh!!!",
       ].join("\n\n"),
     },
-    { name: "Gouri", photo: "", message: "✏️ Gouri's letter goes here.\n\nOpen js/config.js and paste the message in place of this text." },
-    { name: "Sangamithra", photo: "assets/photos/duo-sangamithra.jpg", focus: "46% 47%", zoom: 0.74, message: "✏️ Sangamithra's letter goes here.\n\nOpen js/config.js and paste the message in place of this text." },
+    { name: "Gouri", photo: "", message: "" },
+    {
+      name: "Sangamithra", photo: "assets/photos/duo-sangamithra.jpg", focus: "46% 47%", zoom: 0.74,
+      message: "Happy birthday jo...you are the most annoying yet irreplaceable guy in my life 😁 but deep down you are the most genuine and caring person i know ❤️ thankyou for always having my back even if you pretend you dont 🫣 never change idiot 😌 have a best birthday ever ✨",
+    },
   ],
 
   /* ---------- MISSION 06: the birthday-wish video ---------- */
-  video: { src: "assets/video/birthday-wish.mp4", poster: "" },
+  /* src: "" hides this section. When the video is ready: "assets/video/birthday-wish.mp4" */
+  video: { src: "", poster: "" },
 
   /* ---------- FINAL LEVEL: end credits ---------- */
   credits: [

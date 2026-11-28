@@ -369,7 +369,16 @@
   /* =====================================================================
      BOOT (JO·BOY handheld lock screen)
      ===================================================================== */
-  const boot = { stage: "logo", code: ["", "", "", ""], pos: 0, busy: false };
+  let lockSong = null;
+  function stopLockSong() {
+    if (!lockSong) return;
+    const a = lockSong;
+    lockSong = null;
+    // fade where the browser allows it (iPhone ignores volume, so there it stops under the START fanfare)
+    if (FIXED_VOLUME) { a.pause(); return; }
+    const t = setInterval(() => { const v = a.volume - 0.1; if (v <= 0.05) { clearInterval(t); a.pause(); } else a.volume = v; }, 70);
+  }
+  const boot = { stage: "logo", code: ["", "", "", ""], pos: 0, busy: false, hint: 0 };
   function initBoot() {
     $("#keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join("");
     $("#boy").addEventListener("click", (e) => {
@@ -381,6 +390,13 @@
     });
     // no "remember me": the lock screen (code + START) shows on every visit and every refresh
     try { sessionStorage.removeItem("jo-open"); } catch (e) {}
+    if (C.lockSong) {
+      lockSong = new Audio(C.lockSong);
+      lockSong.loop = true;
+      lockSong.preload = "auto";
+      const go = () => { if (lockSong && boot.stage !== "done" && lockSong.paused) lockSong.play().catch(() => {}); };
+      ["touchend", "click", "keydown"].forEach((t) => addEventListener(t, go, { capture: true, passive: true }));
+    }
     setTimeout(() => { tone(1046, 0.12, "square", 0.05); tone(2093, 0.35, "square", 0.05, 1, 0.1); }, 1500);
     setTimeout(showCode, 2500);
   }
@@ -400,7 +416,7 @@
     if (boot.stage !== "code" || boot.busy) return;
     sfx.key();
     const msg = $("#codeMsg");
-    if (kind === "SELECT") { msg.textContent = C.passcodeHint; return; }
+    if (kind === "SELECT") { const hints = [].concat(C.passcodeHint); msg.textContent = hints[boot.hint++ % hints.length]; return; }
     if (kind === "digit") { boot.code[boot.pos] = val; boot.pos = Math.min(3, boot.pos + 1); if (boot.code.every((c) => c !== "")) return check(); }
     else if (kind === "B") { if (!boot.code[boot.pos] && boot.pos > 0) boot.pos--; boot.code[boot.pos] = ""; }
     else if (kind === "LEFT") boot.pos = Math.max(0, boot.pos - 1);
@@ -438,6 +454,7 @@
   }
   function enterGame(quick) {
     boot.stage = "done";
+    stopLockSong();
     const finish = () => {
       document.body.classList.remove("locked");
       $("#site").setAttribute("aria-hidden", "false");
@@ -644,7 +661,7 @@
       p.appendChild(caret);
       if (ch % 3 === 0) tone(1200, 0.02, "square", 0.015);
       if (ch >= paras[pi].length) { pi++; ch = 0; p = null; setTimeout(step, 280); }
-      else setTimeout(step, 22);
+      else setTimeout(step, 15);
     })();
   }
 
@@ -826,9 +843,9 @@
     audio.addEventListener("loadedmetadata", paintTime);
     audio.addEventListener("error", () => {
       setPlaying(false);
-      if (wanted) toast(`Song missing: put ${C.songs[ti].src.split("/").pop()} in assets/music/`);
-      $("#musicNote").textContent = "add your .mp3 files to assets/music/ (names are in js/config.js)";
+      const was = wanted;
       wanted = false;
+      if (was && !audio.dataset.skipped) { audio.dataset.skipped = "1"; toast("that track skipped a beat ⏭"); load(ti + 1); play(); }
     });
     const bar = $("#seek");
     const seek = (e) => { const b = bar.getBoundingClientRect(); if (audio.duration) audio.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * audio.duration; };
@@ -857,7 +874,7 @@
     $$("#tracks li").forEach((li, k) => li.classList.toggle("on", k === ti));
     paintTime();
   }
-  function play() { wanted = true; audio.play().catch(() => {}); }
+  function play() { wanted = true; audio.play().then(() => delete audio.dataset.skipped).catch(() => {}); }
   function toggle() { sfx.blip(); if (audio.paused) play(); else { wanted = false; audio.pause(); } }
   function setPlaying(on) {
     document.body.classList.toggle("playing-root", on);
@@ -876,6 +893,7 @@
      MISSION 05 — UNO cards + RPG dialog letters
      ===================================================================== */
   const UNO = ["#e3262f", "#1f6fd6", "#2fa84f", "#f5c518"];
+  const FRIENDS = C.friends.filter((f) => String(f.message || "").trim());
   const SYM = ["+4", "21", "↺", "⊘", "+2", "♥", "★"];
   const seen = new Set();
   // focus "x% y%" = the point of the photo placed in the middle of the oval (between the faces); zoom = photo size
@@ -887,12 +905,14 @@
   function unoFront(f, i) {
     return `<div class="uno__face uno__front" style="--c:${UNO[i % 4]}"><div class="uno__panel" style="--c:${UNO[i % 4]}">
       <span class="uno__corner tl">${SYM[i % SYM.length]}</span><span class="uno__corner br">${SYM[i % SYM.length]}</span>
-      <div class="uno__oval">${f.photo ? unoPhoto(f) : `<div class="noimg">DUO PHOTO<br/>COMING SOON</div>`}</div>
+      <div class="uno__oval">${f.photo ? unoPhoto(f) : `<div class="mono"><b>${esc(f.name.charAt(0).toUpperCase())}</b><span>♥ JO</span></div>`}</div>
       <span class="uno__name">FROM ${esc(f.name.toUpperCase())}</span></div></div>`;
   }
   function initSquad() {
     const deck = $("#deck"), r = rng("uno");
-    C.friends.forEach((f, i) => {
+    const sub = $("#deckSub");
+    if (sub) sub.textContent = `the squad dealt you ${FRIENDS.length} cards · tap to flip, tap again to read`;
+    FRIENDS.forEach((f, i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "uno reveal";
@@ -907,7 +927,7 @@
           b.classList.add("flip");
           sfx.flip();
           seen.add(i);
-          if (seen.size === C.friends.length) achieve("deck");
+          if (seen.size === FRIENDS.length) achieve("deck");
         } else openDialog(i);
       });
       deck.appendChild(b);
@@ -923,12 +943,13 @@
   let di = 0, typer = {};
   function openDialog(i) {
     const D = $("#dialog");
-    di = (i + C.friends.length) % C.friends.length;
-    const f = C.friends[di];
+    di = (i + FRIENDS.length) % FRIENDS.length;
+    const f = FRIENDS[di];
     $("#dialogCard").innerHTML = unoFront(f, di);
     $("#dialogName").textContent = f.name.toUpperCase();
     $("#dialogAv").style.backgroundImage = f.photo ? `url("${f.photo}")` : "";
     $("#dialogAv").style.backgroundPosition = f.focus || "";
+    $("#dialogAv").textContent = f.photo ? "" : f.name.charAt(0).toUpperCase();
     const box = $(".dialog__box", D);
     [box, $("#dialogCard")].forEach((el) => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
     D.hidden = false;
@@ -958,10 +979,10 @@
      ===================================================================== */
   function initVideo() {
     const v = $("#video"), empty = $("#videoEmpty");
-    if (!C.video || !C.video.src) return;
+    if (!C.video || !C.video.src) { $("#cutscene").hidden = true; return; }
     if (C.video.poster) v.poster = C.video.poster;
     v.addEventListener("loadedmetadata", () => (empty.hidden = true));
-    v.addEventListener("error", () => (empty.hidden = false));
+    v.addEventListener("error", () => ($("#cutscene").hidden = true));
     v.addEventListener("play", () => { if (!audio.paused) { wanted = false; audio.pause(); toast("music paused for the cutscene 🎬"); } });
     v.src = C.video.src;
   }
@@ -1088,7 +1109,7 @@
 
   function phoneCopy() {
     if (!matchMedia("(hover: none) and (pointer: coarse)").matches) return;
-    $(".boot__hint").textContent = "stuck? press SELECT for a hint";
+    $(".boot__hint").textContent = "🔊 sound on · stuck? press SELECT";
     $("#padHint").textContent = "tap the glowing button on the controller 🎮";
   }
 
