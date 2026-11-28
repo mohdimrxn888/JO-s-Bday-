@@ -23,11 +23,14 @@ MISSION 03  MEMORY VAULT
                          src: "" = empty save slot. Delete a block to remove it.
 
 MISSION 04  SOUNDTRACK
-  songs ................ put mp3s in assets/music/ (song1.mp3 ... song4.mp3)
-                         and change title / artist
+  songs ................ put mp3s in assets/music/ (song1.mp3 ... song6.mp3,
+                         in the order of the list) and change title / artist
 
 MISSION 05  UNO CARDS
   friends .............. name, photo (duo pic, "" = "coming soon"), message
+                         focus "x% y%" = the spot between the faces that sits in
+                         the middle of the oval; zoom = photo size (smaller fits
+                         more people in). Tweak these if a new photo cuts a face.
 
 MISSION 06  CUTSCENE
   video ................ put the montage at assets/video/birthday-wish.mp4

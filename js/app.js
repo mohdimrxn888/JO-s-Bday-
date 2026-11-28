@@ -857,10 +857,16 @@
   const UNO = ["#e3262f", "#1f6fd6", "#2fa84f", "#f5c518"];
   const SYM = ["+4", "21", "↺", "⊘", "+2", "♥", "★"];
   const seen = new Set();
+  // focus "x% y%" = the point of the photo placed in the middle of the oval (between the faces); zoom = photo size
+  function unoPhoto(f) {
+    const [fx = "50%", fy = "35%"] = String(f.focus || "").split(/\s+/).filter(Boolean);
+    const z = +f.zoom > 0 ? +f.zoom : 1.25;
+    return `<i class="uno__fill" style="background-image:url('${esc(f.photo)}')"></i><img src="${esc(f.photo)}" alt="${esc(f.name)} and JO" loading="lazy" style="--fx:${esc(fx)};--fy:${esc(fy)};--z:${z}" />`;
+  }
   function unoFront(f, i) {
     return `<div class="uno__face uno__front" style="--c:${UNO[i % 4]}"><div class="uno__panel" style="--c:${UNO[i % 4]}">
       <span class="uno__corner tl">${SYM[i % SYM.length]}</span><span class="uno__corner br">${SYM[i % SYM.length]}</span>
-      <div class="uno__oval">${f.photo ? `<img src="${esc(f.photo)}" alt="${esc(f.name)} and JO" loading="lazy" />` : `<div class="noimg">DUO PHOTO<br/>COMING SOON</div>`}</div>
+      <div class="uno__oval">${f.photo ? unoPhoto(f) : `<div class="noimg">DUO PHOTO<br/>COMING SOON</div>`}</div>
       <span class="uno__name">FROM ${esc(f.name.toUpperCase())}</span></div></div>`;
   }
   function initSquad() {
@@ -901,6 +907,7 @@
     $("#dialogCard").innerHTML = unoFront(f, di);
     $("#dialogName").textContent = f.name.toUpperCase();
     $("#dialogAv").style.backgroundImage = f.photo ? `url("${f.photo}")` : "";
+    $("#dialogAv").style.backgroundPosition = f.focus || "";
     const box = $(".dialog__box", D);
     [box, $("#dialogCard")].forEach((el) => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
     D.hidden = false;
@@ -910,14 +917,16 @@
     typer.stop = true;
     const t = (typer = { skip: false, stop: false });
     const el = $("#dialogText"), text = String(f.message);
+    // type whole characters, so emoji (🧸 🇮🇳 ⭐️) never flash up as half-drawn boxes
+    const chars = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(text)].map((s) => s.segment) : Array.from(text);
     let n = 0;
     el.textContent = "";
     (function step() {
       if (t.stop) return;
       if (t.skip) { el.textContent = text; return; }
-      el.textContent = text.slice(0, ++n);
+      el.textContent = chars.slice(0, ++n).join("");
       if (n % 2 === 0) tone(900 + (n % 5) * 40, 0.025, "square", 0.02);
-      if (n < text.length) setTimeout(step, 24);
+      if (n < chars.length) setTimeout(step, 24);
     })();
   }
 
@@ -1033,7 +1042,29 @@
     }
   });
 
+  /* ---------- no double-tap zoom ----------
+     Phones treat two quick taps as "zoom in", so typing 1-1 on the lock screen (or UP-UP on the controller) zoomed
+     the whole page. CSS touch-action does most of the work; this covers older iPhones and in-app browsers:
+     a quick second tap on something tappable cancels the zoom and is delivered as a normal tap instead.        */
+  function noDoubleTapZoom() {
+    const TAPPABLE = "button, [data-k], .pbtn, .chibi, .flame, .loot, #tracks li, #screen";
+    let lastEnd = 0, sx = 0, sy = 0;
+    document.addEventListener("touchstart", (e) => { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      const quick = e.timeStamp - lastEnd < 450;
+      lastEnd = e.timeStamp;
+      if (!quick || e.defaultPrevented || e.touches.length || e.changedTouches.length !== 1) return;
+      const p = e.changedTouches[0];
+      if (Math.abs(p.clientX - sx) > 12 || Math.abs(p.clientY - sy) > 12) return; // a swipe / scroll, not a tap
+      const el = e.target instanceof Element ? e.target : e.target.parentElement;
+      if (!el || !el.closest(TAPPABLE)) return;
+      e.preventDefault(); // no zoom (this also cancels the browser's own click…)
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: p.clientX, clientY: p.clientY })); // …so send it ourselves
+    }, { passive: false });
+  }
+
   /* ---------- go ---------- */
+  noDoubleTapZoom();
   paintHearts();
   initPixels();
   initSecret();

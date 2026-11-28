@@ -22,12 +22,16 @@
   --glow: 0 0 12px rgba(43, 217, 74, .55), 0 0 32px rgba(43, 217, 74, .25);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; overflow-x: hidden; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 body { margin: 0; background: var(--bg); color: var(--white); font-family: var(--body); overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 body.locked { overflow: hidden; height: 100svh; }
 body.locked main, body.locked #loot { visibility: hidden; }
 img { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; cursor: pointer; }
+/* phones: a quick double tap (1-1 on the keypad, UP-UP on the controller) must not zoom the page.
+   manipulation keeps scrolling and pinch-zoom, and turns off double-tap zoom. js adds a fallback for older iPhones. */
+body, button, #boot, #boot *, #padWrap, #padWrap *, .uno, .chibi, #cake { touch-action: manipulation; }
+#boot, #padWrap, .boy__keys button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 [hidden] { display: none !important; }
 .px { font-family: var(--px); font-size: .72rem; letter-spacing: .04em; line-height: 1.6; margin: 0; }
@@ -429,7 +433,13 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .uno__panel { position: relative; width: 100%; height: 100%; border-radius: 11px; overflow: hidden; background: var(--c); display: grid; place-items: center; }
 .uno__oval { position: absolute; left: 50%; top: 50%; width: 76%; height: 88%; border-radius: 50%; transform: translate(-50%, -50%) rotate(28deg); background: #fff; overflow: hidden; box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .06); }
 .uno__back .uno__oval { background: #e3262f; box-shadow: none; }
-.uno__oval img { position: absolute; left: 50%; top: 50%; width: 140%; height: 125%; max-width: none; object-fit: cover; transform: translate(-50%, -50%) rotate(-28deg); object-position: 50% 12%; filter: contrast(1.08) saturate(1.2); }
+/* the photo stays upright inside the tilted oval. --fx/--fy: the point of the photo (the faces) that sits in the
+   middle of the oval; --z: photo height as a multiple of the oval's height. Set per friend in config.js (focus, zoom). */
+.uno__oval img { position: absolute; left: 50%; top: 50%; height: calc(var(--z, 1.25) * 100%); width: auto; max-width: none; transform-origin: var(--fx, 50%) var(--fy, 35%); transform: translate(calc(var(--fx, 50%) * -1), calc(var(--fy, 35%) * -1)) rotate(-28deg); filter: contrast(1.08) saturate(1.2);
+  -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+/* blurred copy of the same photo behind it, so a wide group photo never leaves white gaps in the oval */
+.uno__fill { position: absolute; inset: -25%; background: center / cover no-repeat; transform: rotate(-28deg); filter: blur(10px) brightness(.85) saturate(1.25); }
 .uno__oval .noimg { position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-28deg); font-family: var(--px); font-size: .5rem; color: #333; text-align: center; line-height: 2; }
 .uno__logo { position: relative; z-index: 2; font-family: var(--title); font-size: clamp(2.2rem, 10vw, 3.6rem); color: #f5c518; transform: rotate(-14deg) skewX(-8deg); text-shadow: 3px 3px 0 #15171a, -1px -1px 0 #15171a, 1px -1px 0 #15171a, -1px 1px 0 #15171a, 4px 5px 0 rgba(0, 0, 0, .4); }
 .uno__corner { position: absolute; z-index: 2; font-family: var(--title); font-style: italic; font-size: clamp(1.1rem, 4.6vw, 1.7rem); color: #fff; text-shadow: 2px 2px 0 #15171a, -1px -1px 0 #15171a, 1px -1px 0 #15171a, -1px 1px 0 #15171a; line-height: 1; }
