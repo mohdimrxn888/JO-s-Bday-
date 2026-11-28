@@ -18,8 +18,8 @@ window.BDAY = {
   birthdayLong: "Sunday, 29 November 2026",
 
   /* ---------- lock screen ---------- */
-  passcode: "2911",
-  passcodeHint: "HIS BIRTHDAY  DD MM",
+  passcode: "8018",
+  passcodeHint: "LAST 4 DIGITS OF YOUR PHONE NO.",
 
   /* ---------- MISSION 01: the secret message ----------
      He has to hit this button combo on the virtual controller to fill the

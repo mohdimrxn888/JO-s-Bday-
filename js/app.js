@@ -40,6 +40,10 @@
       o.stop(t + dur + 0.03);
     } catch (e) { /* sound is optional */ }
   }
+  const wakeAudio = () => {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); } catch (e) {}
+  };
+  ["touchend", "pointerdown", "keydown"].forEach((t) => addEventListener(t, wakeAudio, { capture: true, passive: true }));
   const sfx = {
     blip: () => tone(880, 0.05, "square", 0.04),
     key: () => tone(660, 0.04, "square", 0.04),
@@ -215,8 +219,9 @@
   // virtual Xbox-style controller (interactive)
   function controllerSVG() {
     const id = uid("pc");
-    const face = (b, x, y, c) => `<g class="pbtn" data-btn="${b}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="3"/><circle cx="${x - 5}" cy="${y - 6}" r="5" fill="#fff" opacity=".25"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Russo One, sans-serif" font-size="16" fill="#fff">${b}</text></g>`;
+    const face = (b, x, y, c) => `<g class="pbtn" data-btn="${b}"><circle cx="${x}" cy="${y}" r="19.5" fill="transparent"/><circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="3"/><circle cx="${x - 5}" cy="${y - 6}" r="5" fill="#fff" opacity=".25"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Russo One, sans-serif" font-size="16" fill="#fff">${b}</text></g>`;
     const arm = (b, x, y, w, h, arrow) => `<g class="pbtn" data-btn="${b}"><rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" fill="transparent"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#1a1c20"/><path d="${arrow}" fill="#555a63"/></g>`;
+    const hit = (b, x, y, w, h) => `<g class="pbtn hit" data-btn="${b}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
     return `<svg viewBox="0 0 400 290"><defs>
       <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e46"/><stop offset=".5" stop-color="#202328"/><stop offset="1" stop-color="#101215"/></linearGradient>
       <radialGradient id="${id}s" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4a4f58"/><stop offset="1" stop-color="#16181c"/></radialGradient></defs>
@@ -236,7 +241,9 @@
       ${face("Y", 292, 94, "#f2c230")}${face("X", 264, 122, "#2f7ee0")}${face("B", 320, 122, "#e2453c")}${face("A", 292, 150, "#3fae49")}
       <circle cx="200" cy="92" r="17" fill="#e9ecf2" stroke="#9aa0aa" stroke-width="2"/><text x="200" y="97" text-anchor="middle" font-family="Russo One, sans-serif" font-size="12" fill="#107c10">JO</text>
       <circle cx="172" cy="124" r="7" fill="#2a2d33"/><circle cx="228" cy="124" r="7" fill="#2a2d33"/>
-      <rect x="194" y="132" width="12" height="7" rx="3.5" fill="#2a2d33"/></svg>`;
+      <rect x="194" y="132" width="12" height="7" rx="3.5" fill="#2a2d33"/>
+      ${hit("UP", 133, 128, 38, 47)}${hit("DOWN", 133, 193, 38, 47)}${hit("LEFT", 96, 165, 46, 38)}${hit("RIGHT", 162, 165, 46, 38)}
+      ${hit("LB", 56, 14, 112, 62)}${hit("RB", 232, 14, 112, 62)}</svg>`;
   }
 
   // chibi / anime JO
@@ -346,7 +353,7 @@
       const x = between(r, 62, 238), y = between(r, 214, 262);
       sprinkles += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="7" height="2.4" rx="1.2" fill="${["#fff", "#f2c230", "#e2453c", "#2f7ee0"][i % 4]}" transform="rotate(${between(r, 0, 180).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
     }
-    const candles = [110, 150, 190].map((x, i) => `<g><rect x="${x - 6}" y="96" width="12" height="52" rx="3" fill="#fff"/><path d="M${x - 6} 104l12-6M${x - 6} 116l12-6M${x - 6} 128l12-6M${x - 6} 140l12-6" stroke="#2bd94a" stroke-width="4"/><line x1="${x}" y1="96" x2="${x}" y2="88" stroke="#333" stroke-width="2"/><circle class="smoke" data-i="${i}" cx="${x}" cy="78" r="7" fill="#c8ccd4"/><path class="flame" data-i="${i}" d="M${x} 58c8 10 10 18 10 22a10 10 0 0 1-20 0c0-4 2-12 10-22z" fill="url(#flameG)"/></g>`).join("");
+    const candles = [110, 150, 190].map((x, i) => `<g><rect x="${x - 6}" y="96" width="12" height="52" rx="3" fill="#fff"/><path d="M${x - 6} 104l12-6M${x - 6} 116l12-6M${x - 6} 128l12-6M${x - 6} 140l12-6" stroke="#2bd94a" stroke-width="4"/><line x1="${x}" y1="96" x2="${x}" y2="88" stroke="#333" stroke-width="2"/><circle class="smoke" data-i="${i}" cx="${x}" cy="78" r="7" fill="#c8ccd4"/><path class="flame" data-i="${i}" d="M${x} 58c8 10 10 18 10 22a10 10 0 0 1-20 0c0-4 2-12 10-22z" fill="url(#flameG)"/><rect class="flame-hit" data-i="${i}" x="${x - 20}" y="40" width="40" height="112" fill="transparent"/></g>`).join("");
     return `<svg viewBox="0 0 300 310"><defs><radialGradient id="flameG" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#fff8d6"/><stop offset=".45" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff7a1a"/></radialGradient>
       <linearGradient id="tier1" x1="0" x2="1"><stop offset="0" stop-color="#2bd94a"/><stop offset=".5" stop-color="#107c10"/><stop offset="1" stop-color="#0a4d0a"/></linearGradient>
       <linearGradient id="tier2" x1="0" x2="1"><stop offset="0" stop-color="#3a3e46"/><stop offset=".5" stop-color="#202328"/><stop offset="1" stop-color="#101215"/></linearGradient></defs>
@@ -372,7 +379,8 @@
       else if (b) bootInput(b.dataset.b);
       else if (e.target.closest("#screen") && boot.stage === "ready") bootInput("START");
     });
-    if (sessionStorage.getItem("jo-open") === "1") { enterGame(true); return; }
+    // no "remember me": the lock screen (code + START) shows on every visit and every refresh
+    try { sessionStorage.removeItem("jo-open"); } catch (e) {}
     setTimeout(() => { tone(1046, 0.12, "square", 0.05); tone(2093, 0.35, "square", 0.05, 1, 0.1); }, 1500);
     setTimeout(showCode, 2500);
   }
@@ -430,7 +438,6 @@
   }
   function enterGame(quick) {
     boot.stage = "done";
-    sessionStorage.setItem("jo-open", "1");
     const finish = () => {
       document.body.classList.remove("locked");
       $("#site").setAttribute("aria-hidden", "false");
@@ -499,6 +506,7 @@
     });
     lootItems.push(it);
   }
+  const padOnScreen = () => { if (won) return false; const r = $("#padWrap").getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
   function startLoot() {
     if (lootOn || reduce) return;
     lootOn = true;
@@ -509,7 +517,7 @@
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       const gm = gutterMode();
       if (gm && lootItems.filter((i) => i.gutter).length < 12) spawnLoot(true, false);
-      if (!gm) { nextFly -= dt * 1000; if (nextFly <= 0) { spawnLoot(false); nextFly = 9000 + Math.random() * 6000; } }
+      if (!gm) { nextFly -= dt * 1000; if (nextFly <= 0) { if (!padOnScreen()) spawnLoot(false); nextFly = 9000 + Math.random() * 6000; } }
       for (const it of [...lootItems]) {
         it.t += dt;
         it.x += it.vx * dt + (it.gutter ? Math.sin(it.t * 0.9) * 0.4 : 0);
@@ -789,6 +797,7 @@
      ===================================================================== */
   const audio = $("#audio");
   let ti = 0, wanted = false;
+  const FIXED_VOLUME = (() => { try { const a = document.createElement("audio"); a.volume = 0.5; return a.volume !== 0.5; } catch (e) { return false; } })();
   function initOST() {
     $$("#eq i").forEach((b, i) => { b.style.animationDelay = `${(-Math.random()).toFixed(2)}s`; b.style.animationDuration = `${(0.35 + (i % 4) * 0.08).toFixed(2)}s`; });
     const list = $("#tracks");
@@ -803,7 +812,8 @@
       sfx.blip();
       if (d.dataset.d === "LEFT") { load(ti - 1); if (wanted) play(); }
       if (d.dataset.d === "RIGHT") { load(ti + 1); if (wanted) play(); }
-      if (d.dataset.d === "UP" || d.dataset.d === "DOWN") {
+      if ((d.dataset.d === "UP" || d.dataset.d === "DOWN") && FIXED_VOLUME) toast("use your phone's volume buttons 🔊");
+      else if (d.dataset.d === "UP" || d.dataset.d === "DOWN") {
         audio.volume = Math.max(0, Math.min(1, +(audio.volume + (d.dataset.d === "UP" ? 0.1 : -0.1)).toFixed(1)));
         toast(`VOLUME ${Math.round(audio.volume * 100)}%`);
       }
@@ -824,6 +834,13 @@
     const seek = (e) => { const b = bar.getBoundingClientRect(); if (audio.duration) audio.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * audio.duration; };
     bar.addEventListener("pointerdown", (e) => { seek(e); bar.setPointerCapture(e.pointerId); bar.onpointermove = seek; });
     bar.addEventListener("pointerup", () => (bar.onpointermove = null));
+    if (FIXED_VOLUME) $(".gb__help").textContent = "◀ ▶ CHANGE TRACK · GREEN = PLAY";
+    if ("mediaSession" in navigator) {
+      const ms = navigator.mediaSession;
+      [["play", () => play()], ["pause", () => { wanted = false; audio.pause(); }], ["nexttrack", () => { load(ti + 1); play(); }], ["previoustrack", () => { load(ti - 1); play(); }]]
+        .forEach(([a, f]) => { try { ms.setActionHandler(a, f); } catch (e) {} });
+    }
+    new IntersectionObserver(([e]) => $("#mini").classList.toggle("away", e.isIntersecting), { threshold: 0.3 }).observe($(".ost"));
     load(0);
   }
   function load(i) {
@@ -833,6 +850,10 @@
     audio.src = s.src;
     $("#trackTitle").textContent = `${s.title}${s.artist ? " · " + s.artist : ""}`;
     $("#miniTxt").textContent = s.title;
+    $("#mini").setAttribute("aria-label", `play / pause music: ${s.title}`);
+    if ("mediaSession" in navigator && window.MediaMetadata) {
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: s.artist || "", album: "JO's Soundtrack · LEVEL 21", artwork: [{ src: new URL(C.playerPhoto, location.href).href, sizes: "512x512", type: "image/jpeg" }] }); } catch (e) {}
+    }
     $$("#tracks li").forEach((li, k) => li.classList.toggle("on", k === ti));
     paintTime();
   }
@@ -919,13 +940,15 @@
     const el = $("#dialogText"), text = String(f.message);
     // type whole characters, so emoji (🧸 🇮🇳 ⭐️) never flash up as half-drawn boxes
     const chars = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(text)].map((s) => s.segment) : Array.from(text);
-    let n = 0;
+    const per = Math.max(1, Math.ceil(chars.length / 800)); // characters per tick: ~20 s at most
+    let n = 0, ticks = 0;
     el.textContent = "";
     (function step() {
       if (t.stop) return;
       if (t.skip) { el.textContent = text; return; }
-      el.textContent = chars.slice(0, ++n).join("");
-      if (n % 2 === 0) tone(900 + (n % 5) * 40, 0.025, "square", 0.02);
+      n = Math.min(chars.length, n + per);
+      el.textContent = chars.slice(0, n).join("");
+      if (++ticks % 2 === 0) tone(900 + (ticks % 5) * 40, 0.025, "square", 0.02);
       if (n < chars.length) setTimeout(step, 24);
     })();
   }
@@ -969,7 +992,7 @@
         }, 400);
       }
     }
-    flames.forEach((f) => f.addEventListener("click", () => blow(f)));
+    $("#cake").addEventListener("click", (e) => { const h = e.target.closest(".flame-hit, .flame"); if (h) blow(flames[+h.dataset.i]); });
     $("#micBtn").addEventListener("click", async () => {
       try {
         mic = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1047,7 +1070,7 @@
      the whole page. CSS touch-action does most of the work; this covers older iPhones and in-app browsers:
      a quick second tap on something tappable cancels the zoom and is delivered as a normal tap instead.        */
   function noDoubleTapZoom() {
-    const TAPPABLE = "button, [data-k], .pbtn, .chibi, .flame, .loot, #tracks li, #screen";
+    const TAPPABLE = "button, [data-k], .pbtn, .chibi, .flame, .flame-hit, .loot, #tracks li, #screen";
     let lastEnd = 0, sx = 0, sy = 0;
     document.addEventListener("touchstart", (e) => { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
     document.addEventListener("touchend", (e) => {
@@ -1063,7 +1086,14 @@
     }, { passive: false });
   }
 
+  function phoneCopy() {
+    if (!matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+    $(".boot__hint").textContent = "stuck? press SELECT for a hint";
+    $("#padHint").textContent = "tap the glowing button on the controller 🎮";
+  }
+
   /* ---------- go ---------- */
+  phoneCopy();
   noDoubleTapZoom();
   paintHearts();
   initPixels();

@@ -4,7 +4,7 @@ PLAYER JO · LEVEL 21  —  how to edit the site
 Almost everything is in ONE file:  js/config.js
 Open it in Notepad / VS Code, change the text, save, refresh the browser.
 
-SECRET CODE ............ passcode: "2911"   (hint text: passcodeHint)
+SECRET CODE ............ passcode: "8018"   (hint text: passcodeHint)
 
 MISSION 01  SECRET MESSAGE
   loveCombo ............ the buttons he must press to fill the love meter
@@ -44,8 +44,8 @@ TO RUN LOCALLY
   then open http://127.0.0.1:8765/
 
 TIPS
-  • The unlock is remembered until the tab is closed. Open a new tab to see
-    the lock screen again.
+  • The lock screen shows on every visit and every refresh (nothing is
+    remembered), so he always has to type the code.
   • Keyboard on the lock screen: digits, Backspace, Enter, arrows.
   • Keyboard on the controller: A B X Y, arrows, Q = LB, E = RB.
   • A real Xbox controller plugged in (or Bluetooth) works too.
