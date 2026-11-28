@@ -902,12 +902,13 @@
   function coverArt(f, i) {
     if (!f.photo) return `<div class="gc__mono"><b>${esc(f.name.charAt(0).toUpperCase())}</b></div>`;
     const st = `--pos:${esc(f.pos || "50% 30%")};--z:${+f.zoom >= 1 ? +f.zoom : 1};--o:${esc(f.origin || f.pos || "50% 30%")};--b:${+f.light > 0 ? +f.light : 1}`;
+    if (f.fit === "whole") return `<div class="gc__whole" style="background-image:url('${esc(f.photo)}')"></div><img class="gc__fitw" src="${esc(f.photo)}" alt="${esc(f.name)} and JO" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" style="${st}" />`;
     return `<img src="${esc(f.photo)}" alt="${esc(f.name)} and JO" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" style="${st}" />`;
   }
   function cover(f, i) {
     const name = f.name.toUpperCase();
     const fs = Math.min(12, 88 / (name.length * 1.02)).toFixed(2); // long names get a smaller title
-    return `<div class="gc" style="--c:${GLOW[i % 4]};--dd:${(i * 0.9).toFixed(1)}s">
+    return `<div class="gc${f.titleAt ? " gc--mid" : ""}" style="--c:${GLOW[i % 4]};--dd:${(i * 0.9).toFixed(1)}s${f.titleAt ? `;--tt:${esc(f.titleAt)}` : ""}">
       <div class="gc__art">${coverArt(f, i)}</div><div class="gc__shade"></div>
       <i class="gc__top"></i><div class="gc__tab">${XL}</div><span class="gc__plat">XBOX SERIES 21</span>
       <div class="gc__title"><b style="--fs:${fs}cqw">${esc(name)}</b><small>FEAT. JOSEPH</small><em><span>PART 21</span> · ${esc(edition(f))} EDITION</em></div>
@@ -944,7 +945,7 @@
   function openCase(f, i) {
     const label = f.photo ? `style="background-image:url('${esc(f.photo)}');--pos:${esc(f.pos || "50% 30%")}"` : `style="--c:${GLOW[i % 4]}"`;
     return `<div class="oc"><div class="oc__tilt"><div class="oc__case">
-      <div class="oc__tray"><div class="oc__disc"><div class="oc__spin"><i class="oc__label${f.photo ? "" : " mono"}" ${label}></i><b class="oc__dname">${esc(f.name.toUpperCase())}</b><span class="oc__dsub">XBOX SERIES 21 · GAME DISC</span></div><i class="oc__sheen"></i><i class="oc__hub"></i></div></div>
+      <div class="oc__tray"><div class="oc__disc"><div class="oc__spin"><i class="oc__label${f.photo ? (f.fit === "whole" ? " whole" : "") : " mono"}" ${label}></i><b class="oc__dname">${esc(f.name.toUpperCase())}</b><span class="oc__dsub">XBOX SERIES 21 · GAME DISC</span></div><i class="oc__sheen"></i><i class="oc__hub"></i></div></div>
       <div class="oc__lid"><div class="oc__face oc__front">${cover(f, i)}</div>
         <div class="oc__face oc__inner"><svg class="oc__mold" viewBox="0 0 100 100" aria-hidden="true"><use href="#xlogo"/></svg><div class="oc__sheet"><small>INSTRUCTION<br/>MANUAL</small><span>a message from</span><b>${esc(f.name.toUpperCase())}</b><i>♥</i></div></div></div>
     </div></div></div>`;

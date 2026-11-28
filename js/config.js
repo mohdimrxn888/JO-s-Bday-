@@ -103,6 +103,8 @@ window.BDAY = {
      pos:     which part of the photo shows on the cover, "x% y%".
      zoom:    1 = the whole cover; 1.3 = 30% closer. origin: the point it zooms towards. light: 1.3 = brighter.
      edition: the cover line "PART 21 · ___ EDITION".
+     fit: "whole" shows the whole (tall) photo with blurred sides; titleAt: "27%" moves the title up
+              (for a photo whose faces are far apart, so the name sits between them).
      message: their letter (inside the case). Use \n\n for a new paragraph. "" hides that case. */
   friends: [
     {
@@ -116,12 +118,12 @@ window.BDAY = {
       ].join("\n\n"),
     },
     {
-      name: "Abhin", photo: "", edition: "Squad",
+      name: "Abhin", photo: "assets/photos/duo-abhin.jpg", fit: "whole", titleAt: "27%", edition: "Squad",
       message: "Happy 21st, Jo! 🎂\n\nWishing you a year full of wins: in exams, in games and in life. May all those late nights pay off big. Proud of you, bro. Have a great one! 🙌",
     },
     {
       name: "Samjid", photo: "assets/photos/duo-samjid.jpg", pos: "50% 0%", zoom: 1.6, origin: "51% 0%", edition: "Blessed",
-      message: "Happy birthday Jo! 🎉\n\nMay God bless you with good health, happiness and success in everything you do. All the best for USMLE, future Dr. Joseph, you've got this. Stay blessed, brother 🤍",
+      message: "Happy birthday Joseph! 🎉\n\nMay God bless you with good health, happiness and success in everything you do. All the best for USMLE, future doctor, you've got this. Stay blessed, brother 🤍",
     },
     {
       name: "Sayana", photo: "assets/photos/duo-sayana.jpg", pos: "46% 50%", edition: "GOAT",
@@ -151,7 +153,10 @@ window.BDAY = {
         "Have the happiest birthday Josephhhh!!!",
       ].join("\n\n"),
     },
-    { name: "Gouri", photo: "", edition: "Bestie", message: "" },
+    {
+      name: "Gouri", photo: "assets/photos/duo-gouri.jpg", pos: "50% 10%", edition: "Bestie",
+      message: "Happy birthday Joseph! 🎂✨\n\nWishing you a year full of laughter, good health and big wins. May all your hard work pay off and every dream on your list come true. Stay as kind and genuine as you are. Have the best day! 🤍",
+    },
     {
       name: "Sangamithra", photo: "assets/photos/duo-sangamithra.jpg", pos: "40% 50%", zoom: 1.15, origin: "50% 100%", light: 1.3, edition: "Irreplaceable",
       message: "Happy birthday jo...you are the most annoying yet irreplaceable guy in my life 😁 but deep down you are the most genuine and caring person i know ❤️ thankyou for always having my back even if you pretend you dont 🫣 never change idiot 😌 have a best birthday ever ✨",
