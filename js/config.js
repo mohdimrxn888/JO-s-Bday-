@@ -35,14 +35,11 @@ window.BDAY = {
   loveCombo: ["A", "B", "X", "Y", "UP", "UP", "DOWN", "LB", "RB", "A"],
   coverLine: ["we love you more", "than you love", "your xbox"],
   secretLetter: [
-    "Twenty-one years ago the game pressed START on you, and honestly? None of us were ready.",
-    "You showed up as the quiet guy with the glasses who only spoke when someone asked him something. That lasted about a week. Now you're the loudest rage-baiter in the lobby: you start the chaos, then sit there with the most innocent face, like you've never done anything wrong in your life. Overthinker. Overachiever. Refuses to come second at anything. Somehow, it all works.",
-    "We also see the stuff you don't say out loud. The USMLE grind every single day, the 2 a.m. \"one more chapter\", earphones in, world off. You never make noise about how hard you work, you just keep showing up. Future Dr. Joseph is going to be a good one, because your best stat never shows on any screen: you genuinely care about people, even when you pretend you don't.",
-    "So, your Level 21 side quests: sleep a little more, overthink a lot less, keep the music loud and the roasts coming, lose an argument once in a while (Shreya is keeping score), and yes, Alibaba or Sultan Ahmet is still on the table.",
-    "Whatever boss fight comes next, you're never playing solo. The squad has your back: every level, every restart, every 2 a.m.",
-    "Happy 21st, JO. Game on. 🎮",
+    "we've put together a little something for you. A collection of memories, laughs, and messages from the people who've been part of your journey.",
+    "So, JO, press START. Your birthday level awaits. 🎮",
+    "Happy 21st!",
   ].join("\n\n"),
-  letterSignoff: "Love you, the squad",
+  letterSignoff: "Love you, the squad ❤️",
 
   /* ---------- MISSION 02: player select ---------- */
   playerPhoto: "assets/photos/jo-white-jacket.jpg",
@@ -73,19 +70,20 @@ window.BDAY = {
   /* ---------- MISSION 03: memory vault ----------
      src: ""  →  an empty save slot (placeholder)                         */
   memories: [
+    /* wide: "16 / 9" (or the photo's own shape) makes a landscape tile across two columns.
+       pos: which part of a tall photo stays in view, "x% y%" (0% = top). */
     { src: "assets/photos/jo-labcoat.jpg", caption: "Dr. JO, loading…" },
-    { src: "assets/photos/squad-boys.jpg", caption: "the boys 🫶" },
-    { src: "assets/photos/jo-studying.jpg", caption: "USMLE grind, 2 a.m." },
+    { src: "assets/photos/jo-studying.jpg", caption: "USMLE grind, 2 a.m.", pos: "50% 0%" },
+    { src: "assets/photos/squad-boys.jpg", caption: "the boys 🫶", wide: "4 / 3" },
     { src: "assets/photos/jo-scrubs.jpg", caption: "scrubs & sneakers era" },
-    { src: "assets/photos/squad-campus.jpg", caption: "campus crew" },
-    { src: "assets/photos/jo-hostel-cap.jpg", caption: "hostel mode: ON" },
-    { src: "assets/photos/jo-laughing.jpg", caption: "caught him laughing" },
+    { src: "assets/photos/jo-hostel-cap.jpg", caption: "hostel mode: ON", pos: "50% 15%" },
+    { src: "assets/photos/jo-laughing.jpg", caption: "caught him laughing", pos: "50% 15%" },
     { src: "assets/photos/squad-scrubs.jpg", caption: "squad in scrubs" },
+    { src: "assets/photos/squad-campus.jpg", caption: "campus crew", wide: "16 / 9" },
     { src: "assets/photos/jo-bw.jpg", caption: "a classic, in black & white" },
-    { src: "assets/photos/squad-trio.jpg", caption: "the trio" },
     { src: "assets/photos/jo-puffer.jpg", caption: "winter fit check" },
-    { src: "assets/photos/jo-maroon-tee.jpg", caption: "lost in a playlist" },
-    { src: "assets/photos/jo-candid.jpg", caption: "listening face" },
+    { src: "assets/photos/squad-trio.jpg", caption: "the trio", wide: "16 / 9" },
+    { src: "assets/photos/jo-maroon-tee.jpg", caption: "caught experiencing mood swings" },
   ],
 
   /* ---------- MISSION 04: soundtrack ----------
@@ -100,15 +98,15 @@ window.BDAY = {
     { title: "Laugh Now Cry Later", artist: "Drake ft. Lil Durk", src: "assets/music/song7.mp3" },
   ],
 
-  /* ---------- MISSION 05: squad UNO cards ----------
-     photo: the duo pic (friend + JO). "" shows a big initial instead.
-     message "" hides that friend's card.
-     focus: "x% y%" = the spot in the photo (between the faces) that sits in the middle of the card's oval.
-     zoom:  how big the photo is (1 = as tall as the oval; smaller fits more people in).
-     message: their letter. Use \n\n for a new paragraph.               */
+  /* ---------- MISSION 05: the squad's game cases (Xbox style) ----------
+     photo:   the duo pic (friend + JO) on the cover and the disc. "" shows a big initial instead.
+     pos:     which part of the photo shows on the cover, "x% y%".
+     zoom:    1 = the whole cover; 1.3 = 30% closer. origin: the point it zooms towards. light: 1.3 = brighter.
+     edition: the cover line "PART 21 · ___ EDITION".
+     message: their letter (inside the case). Use \n\n for a new paragraph. "" hides that case. */
   friends: [
     {
-      name: "Imran", photo: "assets/photos/duo-imran.jpg", focus: "34% 25%", zoom: 1.32,
+      name: "Imran", photo: "assets/photos/duo-imran.jpg", pos: "30% 0%", zoom: 1.25, origin: "34% 0%", edition: "Brotherhood",
       message: [
         "Many Many happy returns of the day Joseph. May god bless you! stay the same you are..",
         "i think we need to spend more time together and build better connection..i am seeing you working hard for usmle every day and i really appreciate it! i know you have a good soul and i hope this entire thing will make you happy without feeling cringe haha..",
@@ -118,15 +116,15 @@ window.BDAY = {
       ].join("\n\n"),
     },
     {
-      name: "Abhin", photo: "",
+      name: "Abhin", photo: "", edition: "Squad",
       message: "Happy 21st, Jo! 🎂\n\nWishing you a year full of wins: in exams, in games and in life. May all those late nights pay off big. Proud of you, bro. Have a great one! 🙌",
     },
     {
-      name: "Samjid", photo: "assets/photos/duo-samjid.jpg", focus: "53% 15%", zoom: 1.4,
+      name: "Samjid", photo: "assets/photos/duo-samjid.jpg", pos: "50% 0%", zoom: 1.6, origin: "51% 0%", edition: "Blessed",
       message: "Happy birthday Jo! 🎉\n\nMay God bless you with good health, happiness and success in everything you do. All the best for USMLE, future Dr. Joseph, you've got this. Stay blessed, brother 🤍",
     },
     {
-      name: "Sayana", photo: "assets/photos/duo-sayana.jpg", focus: "49% 45%", zoom: 0.78,
+      name: "Sayana", photo: "assets/photos/duo-sayana.jpg", pos: "46% 50%", edition: "GOAT",
       message: [
         "Hi Joseph,",
         "When you read this, you'll be 21 years old.... Imagine...😭 You're old...(coming from a 23-year-old, by the way 😗)... Anyway... also, I'm not responsible for any mental distress you may experience while reading this. 🙏",
@@ -146,23 +144,23 @@ window.BDAY = {
       ].join("\n\n"),
     },
     {
-      name: "Shreya", photo: "assets/photos/duo-shreya.jpg", focus: "49% 39%", zoom: 0.54,
+      name: "Shreya", photo: "assets/photos/duo-shreya-selfie.jpg", pos: "50% 65%", zoom: 1.2, origin: "47% 32%", edition: "Rage-Bait",
       message: [
         "Happyyy Birthday Josephhhh!!!🧸♥️",
         "Wishing you happiness, success, good health and everything your heart wishes for!Hope you never lose your talent for rage-baiting and then acting like you’ve done absolutely nothing wrong. And hopefully this year finally teach you to stop overthinking and blaming me for absolutely everything🐣 PLEASE……and i really really hope this year bless you with some common sense too😭😭….May your mood swings be manageable, unnecessary conclusions be fewer and your happiness levels remain high…..Ohhhh and of course cheers to being first in everything, because second place clearly isn’t an option for you, righttttt??😭 keep winning at life (and occasionally lose an argument to me) Jokes apart…..i’m glad that we’ve met!!!🐣",
         "Have the happiest birthday Josephhhh!!!",
       ].join("\n\n"),
     },
-    { name: "Gouri", photo: "", message: "" },
+    { name: "Gouri", photo: "", edition: "Bestie", message: "" },
     {
-      name: "Sangamithra", photo: "assets/photos/duo-sangamithra.jpg", focus: "46% 47%", zoom: 0.74,
+      name: "Sangamithra", photo: "assets/photos/duo-sangamithra.jpg", pos: "40% 50%", zoom: 1.15, origin: "50% 100%", light: 1.3, edition: "Irreplaceable",
       message: "Happy birthday jo...you are the most annoying yet irreplaceable guy in my life 😁 but deep down you are the most genuine and caring person i know ❤️ thankyou for always having my back even if you pretend you dont 🫣 never change idiot 😌 have a best birthday ever ✨",
     },
   ],
 
   /* ---------- MISSION 06: the birthday-wish video ---------- */
-  /* src: "" hides this section. When the video is ready: "assets/video/birthday-wish.mp4" */
-  video: { src: "", poster: "" },
+  /* src: "" hides this section. poster: the picture shown before PLAY. */
+  video: { src: "assets/video/birthday-wish.mp4", poster: "assets/video/birthday-wish.jpg" },
 
   /* ---------- FINAL LEVEL: end credits ---------- */
   credits: [

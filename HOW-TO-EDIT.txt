@@ -21,21 +21,30 @@ MISSION 02  PLAYER SELECT
 
 MISSION 03  MEMORY VAULT
   memories ............. { src: "assets/photos/xxx.jpg", caption: "..." }
-                         src: "" = empty save slot. Delete a block to remove it.
+                         wide: "16 / 9" = a landscape tile across two columns
+                         (use the photo's own shape, e.g. "4 / 3").
+                         pos: "50% 0%" = which part of a tall photo stays in view.
+                         Delete a block to remove it.
 
 MISSION 04  SOUNDTRACK
   songs ................ short clips (best ~45 s) in assets/music/ song1-7.mp3,
                          in the order of the list; change title / artist
 
-MISSION 05  UNO CARDS
-  friends .............. name, photo (duo pic, "" = "coming soon"), message
-                         focus "x% y%" = the spot between the faces that sits in
-                         the middle of the oval; zoom = photo size (smaller fits
-                         more people in). Tweak these if a new photo cuts a face.
+MISSION 05  GAME LIBRARY (Xbox game cases)
+  friends .............. name, photo (duo pic; "" = a big initial), message,
+                         edition (cover line "PART 21 · ___ EDITION").
+                         message "" hides that case.
+                         pos "x% y%" = which part of the photo shows on the cover;
+                         zoom 1.2 = 20% closer, towards origin "x% y%";
+                         light 1.3 = brighter. Tweak these if a face is cut.
+                         Tap a case: it opens, the disc spins and the letter
+                         (the manual) slides out.
 
 MISSION 06  CUTSCENE
-  video ................ src "" hides this section. Put the montage at
-                         assets/video/birthday-wish.mp4 and set src to that path
+  video ................ src = assets/video/birthday-wish.mp4 (compressed, "fast
+                         start" so it plays right away), poster = the still
+                         shown before PLAY. src "" hides this section.
+                         A new video: compress it first (H.264, +faststart).
 
 FINAL LEVEL
   credits, finale.line, finale.note

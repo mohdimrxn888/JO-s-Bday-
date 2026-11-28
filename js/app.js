@@ -97,7 +97,7 @@
     hats: ["Fashion icon", 15, "🎩"],
     vault: ["Memory lane", 10, "📸"],
     dj: ["DJ JO", 20, "🎧"],
-    deck: ["Full deck — read every card", 50, "🃏"],
+    deck: ["Completionist — opened every game", 50, "💿"],
     cut: ["Cutscene unlocked", 10, "🎬"],
     final: ["Final level reached", 10, "🏁"],
     wish: ["Wish granted", 100, "🎂"],
@@ -727,14 +727,14 @@
   const shown = () => C.memories.filter((m) => m.src);
   function initVault() {
     const wall = $("#wall"), r = rng("wall");
-    let n = 0;
-    C.memories.forEach((m) => {
-      n++;
+    shown().forEach((m, k) => {
       const f = document.createElement("figure");
-      f.className = "save reveal" + (m.src ? "" : " save--empty");
-      f.style.setProperty("--r", `${between(r, -4, 4).toFixed(1)}deg`);
-      f.innerHTML = `<div class="save__tag"><span>SAVE ${String(n).padStart(2, "0")}</span><span>${m.src ? "★" : "—"}</span></div><div class="save__img">${m.src ? `<img src="${esc(m.src)}" alt="${esc(m.caption)}" loading="lazy" />` : `<div><span>+</span>EMPTY SLOT<br/>ADD A MEMORY</div>`}</div><figcaption>${esc(m.caption)}</figcaption>`;
-      f.dataset.idx = m.src ? shown().indexOf(m) : -1;
+      f.className = "save reveal" + (m.wide ? " save--wide" : "");
+      f.style.setProperty("--r", `${between(r, -3, 3).toFixed(1)}deg`);
+      if (m.wide) f.style.setProperty("--ar", m.wide === true ? "16 / 9" : m.wide);
+      if (m.pos) f.style.setProperty("--pos", m.pos);
+      f.innerHTML = `<div class="save__tag"><span>SAVE ${String(k + 1).padStart(2, "0")}</span><span>★</span></div><div class="save__img"><img src="${esc(m.src)}" alt="${esc(m.caption)}" loading="lazy" decoding="async" /></div><figcaption>${esc(m.caption)}</figcaption>`;
+      f.dataset.idx = k;
       wall.appendChild(f);
       makeDraggable(f);
     });
@@ -891,46 +891,44 @@
   }
 
   /* =====================================================================
-     MISSION 05 — UNO cards + RPG dialog letters
+     MISSION 05 — game library: each letter is an Xbox game case
      ===================================================================== */
-  const UNO = ["#e3262f", "#1f6fd6", "#2fa84f", "#f5c518"];
+  const GLOW = ["#2bd94a", "#1f6fd6", "#e3262f", "#f5c518"];
   const FRIENDS = C.friends.filter((f) => String(f.message || "").trim());
-  const SYM = ["+4", "21", "↺", "⊘", "+2", "♥", "★"];
   const seen = new Set();
-  // focus "x% y%" = the point of the photo placed in the middle of the oval (between the faces); zoom = photo size
-  function unoPhoto(f) {
-    const [fx = "50%", fy = "35%"] = String(f.focus || "").split(/\s+/).filter(Boolean);
-    const z = +f.zoom > 0 ? +f.zoom : 1.25;
-    return `<i class="uno__fill" style="background-image:url('${esc(f.photo)}')"></i><img src="${esc(f.photo)}" alt="${esc(f.name)} and JO" loading="lazy" style="--fx:${esc(fx)};--fy:${esc(fy)};--z:${z}" />`;
+  const XL = `<svg class="xl" viewBox="0 0 100 100" aria-hidden="true"><use href="#xlogo"/></svg>`;
+  const edition = (f) => (f.edition || "BIRTHDAY").toUpperCase();
+  // cover art: the duo photo (pos = which part shows, zoom/origin = a closer crop), or a big initial
+  function coverArt(f, i) {
+    if (!f.photo) return `<div class="gc__mono"><b>${esc(f.name.charAt(0).toUpperCase())}</b></div>`;
+    const st = `--pos:${esc(f.pos || "50% 30%")};--z:${+f.zoom >= 1 ? +f.zoom : 1};--o:${esc(f.origin || f.pos || "50% 30%")};--b:${+f.light > 0 ? +f.light : 1}`;
+    return `<img src="${esc(f.photo)}" alt="${esc(f.name)} and JO" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" style="${st}" />`;
   }
-  function unoFront(f, i) {
-    return `<div class="uno__face uno__front" style="--c:${UNO[i % 4]}"><div class="uno__panel" style="--c:${UNO[i % 4]}">
-      <span class="uno__corner tl">${SYM[i % SYM.length]}</span><span class="uno__corner br">${SYM[i % SYM.length]}</span>
-      <div class="uno__oval">${f.photo ? unoPhoto(f) : `<div class="mono"><b>${esc(f.name.charAt(0).toUpperCase())}</b><span>♥ JO</span></div>`}</div>
-      <span class="uno__name">FROM ${esc(f.name.toUpperCase())}</span></div></div>`;
+  function cover(f, i) {
+    const name = f.name.toUpperCase();
+    const fs = Math.min(12, 88 / (name.length * 1.02)).toFixed(2); // long names get a smaller title
+    return `<div class="gc" style="--c:${GLOW[i % 4]};--dd:${(i * 0.9).toFixed(1)}s">
+      <div class="gc__art">${coverArt(f, i)}</div><div class="gc__shade"></div>
+      <i class="gc__top"></i><div class="gc__tab">${XL}</div><span class="gc__plat">XBOX SERIES 21</span>
+      <div class="gc__title"><b style="--fs:${fs}cqw">${esc(name)}</b><small>FEAT. JOSEPH</small><em><span>PART 21</span> · ${esc(edition(f))} EDITION</em></div>
+      <div class="gc__rate"><i>LEVEL 21+</i><b>J</b><i>SQUAD</i></div>
+      <div class="gc__pub"><span class="gc__p1"><b>21</b>ST<br/>CENTURY<br/>SQUAD</span><span class="gc__p2">One of<br/>One</span></div>
+      <div class="gc__foot">GAME DISC</div><i class="gc__shine"></i></div>`;
   }
   function initSquad() {
-    const deck = $("#deck"), r = rng("uno");
+    const deck = $("#deck");
     const sub = $("#deckSub");
-    if (sub) sub.textContent = `the squad dealt you ${FRIENDS.length} cards · tap to flip, tap again to read`;
+    if (sub) sub.textContent = `the squad dropped ${FRIENDS.length} games in your library · tap a case to open it`;
     FRIENDS.forEach((f, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "uno reveal";
-      b.style.setProperty("--r", `${between(r, -4, 4).toFixed(1)}deg`);
+      b.className = "gcase reveal";
       b.style.setProperty("--dd", `${i * 0.08}s`);
-      b.setAttribute("aria-label", `card from ${f.name}`);
-      b.innerHTML = `<div class="uno__in">
-        <div class="uno__face uno__back"><div class="uno__panel"><div class="uno__oval"></div><span class="uno__logo">JO</span><span class="uno__hint">TAP TO FLIP</span></div></div>
-        ${unoFront(f, i)}</div>`;
-      b.addEventListener("click", () => {
-        if (!b.classList.contains("flip")) {
-          b.classList.add("flip");
-          sfx.flip();
-          seen.add(i);
-          if (seen.size === FRIENDS.length) achieve("deck");
-        } else openDialog(i);
-      });
+      b.setAttribute("aria-label", `open the game from ${f.name}`);
+      b.innerHTML = `<div class="gcase__box">
+        <div class="gcase__spine"><span class="sp__logo">${XL}</span><span class="sp__x">XBOX</span><span class="sp__t">${esc(f.name.toUpperCase())}<small> : ${esc(edition(f))}</small></span></div>
+        ${cover(f, i)}</div>`;
+      b.addEventListener("click", () => openDialog(i));
       deck.appendChild(b);
     });
     const D = $("#dialog");
@@ -939,32 +937,72 @@
       else if (e.target.closest("[data-next]")) openDialog(di + 1);
       else if (e.target === D || e.target.closest("[data-close]")) { typer.stop = true; closeOverlay(D); }
       else if (e.target.closest(".dialog__box")) typer.skip = true;
+      else if (e.target.closest(".oc")) typer.hurry = true;
     });
   }
+  // the opened case: green tray + disc on the right, the cover swings open to the left, its inside holds the letter
+  function openCase(f, i) {
+    const label = f.photo ? `style="background-image:url('${esc(f.photo)}');--pos:${esc(f.pos || "50% 30%")}"` : `style="--c:${GLOW[i % 4]}"`;
+    return `<div class="oc"><div class="oc__tilt"><div class="oc__case">
+      <div class="oc__tray"><div class="oc__disc"><div class="oc__spin"><i class="oc__label${f.photo ? "" : " mono"}" ${label}></i><b class="oc__dname">${esc(f.name.toUpperCase())}</b><span class="oc__dsub">XBOX SERIES 21 · GAME DISC</span></div><i class="oc__sheen"></i><i class="oc__hub"></i></div></div>
+      <div class="oc__lid"><div class="oc__face oc__front">${cover(f, i)}</div>
+        <div class="oc__face oc__inner"><svg class="oc__mold" viewBox="0 0 100 100" aria-hidden="true"><use href="#xlogo"/></svg><div class="oc__sheet"><small>INSTRUCTION<br/>MANUAL</small><span>a message from</span><b>${esc(f.name.toUpperCase())}</b><i>♥</i></div></div></div>
+    </div></div></div>`;
+  }
+  const caseSfx = {
+    open: () => { tone(190, 0.05, "square", 0.06, 0.6); tone(1400, 0.025, "square", 0.03, 1, 0.03); tone(260, 0.5, "sine", 0.03, 2.4, 0.5); },
+    paper: () => { tone(2400, 0.09, "sawtooth", 0.012, 0.4); tone(1800, 0.12, "sawtooth", 0.01, 0.5, 0.08); },
+  };
   let di = 0, typer = {};
   function openDialog(i) {
     const D = $("#dialog");
     di = (i + FRIENDS.length) % FRIENDS.length;
     const f = FRIENDS[di];
-    $("#dialogCard").innerHTML = unoFront(f, di);
+    typer.stop = true;
+    const t = (typer = { skip: false, stop: false, hurry: false });
+    $("#dialogCard").innerHTML = openCase(f, di);
     $("#dialogName").textContent = f.name.toUpperCase();
     $("#dialogAv").style.backgroundImage = f.photo ? `url("${f.photo}")` : "";
-    $("#dialogAv").style.backgroundPosition = f.focus || "";
+    $("#dialogAv").style.backgroundPosition = f.pos || "";
     $("#dialogAv").textContent = f.photo ? "" : f.name.charAt(0).toUpperCase();
-    const box = $(".dialog__box", D);
-    [box, $("#dialogCard")].forEach((el) => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
+    const box = $(".dialog__box", D), nav = $(".dialog__nav", D), oc = $(".oc", D), el = $("#dialogText");
+    box.classList.add("wait");
+    nav.classList.add("wait");
+    el.textContent = "";
     D.hidden = false;
     D.scrollTop = 0;
     document.body.style.overflow = "hidden";
     sfx.blip();
-    typer.stop = true;
-    const t = (typer = { skip: false, stop: false });
-    const el = $("#dialogText"), text = String(f.message);
+    seen.add(di);
+    if (seen.size === FRIENDS.length) achieve("deck");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // a tap on the case skips ahead
+    const later = (ms, fn) => { const s = Date.now(); (function w() { if (t.stop) return; if (t.hurry || reduce || Date.now() - s >= ms) fn(); else requestAnimationFrame(w); })(); };
+    later(620, () => {
+      oc.classList.add("open");
+      caseSfx.open();
+      later(1150, () => {
+        const sheet = $(".oc__sheet", oc).getBoundingClientRect();
+        oc.classList.add("pulled");
+        box.classList.remove("wait");
+        nav.classList.remove("wait");
+        caseSfx.paper();
+        if (box.animate && !reduce) {
+          const b = box.getBoundingClientRect();
+          box.animate([
+            { transform: `translate(${sheet.left - b.left}px, ${sheet.top - b.top}px) scale(${sheet.width / b.width}, ${sheet.height / b.height})`, opacity: 0.5 },
+            { transform: "none", opacity: 1 },
+          ], { duration: 700, easing: "cubic-bezier(.2, .8, .2, 1)" });
+        }
+        later(reduce ? 0 : 520, () => typeLetterInto(el, String(f.message), t));
+      });
+    });
+  }
+  function typeLetterInto(el, text, t) {
     // type whole characters, so emoji (🧸 🇮🇳 ⭐️) never flash up as half-drawn boxes
     const chars = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(text)].map((s) => s.segment) : Array.from(text);
     const per = Math.max(1, Math.ceil(chars.length / 800)); // characters per tick: ~20 s at most
     let n = 0, ticks = 0;
-    el.textContent = "";
     (function step() {
       if (t.stop) return;
       if (t.skip) { el.textContent = text; return; }
@@ -976,16 +1014,66 @@
   }
 
   /* =====================================================================
-     MISSION 06 — cutscene
+     MISSION 06 — cutscene: the birthday video with its own play / pause controls
      ===================================================================== */
   function initVideo() {
-    const v = $("#video"), empty = $("#videoEmpty");
+    const v = $("#video"), scr = $("#tvScreen");
     if (!C.video || !C.video.src) { $("#cutscene").hidden = true; return; }
     if (C.video.poster) v.poster = C.video.poster;
-    v.addEventListener("loadedmetadata", () => (empty.hidden = true));
-    v.addEventListener("error", () => ($("#cutscene").hidden = true));
-    v.addEventListener("play", () => { if (!audio.paused) { wanted = false; audio.pause(); toast("music paused for the cutscene 🎬"); } });
+    // the file is "fast start" (its index sits at the front), so it plays after the first second downloads;
+    // the full download only begins when he is about to reach this section
+    v.preload = "metadata";
     v.src = C.video.src;
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { v.preload = "auto"; io.disconnect(); } }, { rootMargin: "900px 0px" }).observe(scr);
+    const ICON = { play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>', replay: '<svg viewBox="0 0 24 24"><path d="M12 5V1.5L7 6l5 4.5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>', on: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>', off: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9zm12.6 3 2.4 2.4-1.4 1.4-2.4-2.4-2.4 2.4-1.4-1.4 2.4-2.4-2.4-2.4 1.4-1.4 2.4 2.4 2.4-2.4 1.4 1.4z"/></svg>', full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg>' };
+    const btn = (id) => $(`#${id}`);
+    btn("vPlay").innerHTML = ICON.play; btn("vMute").innerHTML = ICON.on; btn("vFull").innerHTML = ICON.full;
+    const paintBtns = () => {
+      const ended = v.ended;
+      btn("vPlay").innerHTML = v.paused ? (ended ? ICON.replay : ICON.play) : ICON.pause;
+      btn("vPlay").setAttribute("aria-label", v.paused ? "play" : "pause");
+      $(".tv__play", scr).textContent = ended ? "↻" : "▶";
+      $("#vLabel").textContent = ended ? "WATCH AGAIN" : v.currentTime > 0.5 ? "PAUSED" : "PRESS PLAY";
+      scr.classList.toggle("playing", !v.paused);
+    };
+    let idleT;
+    const wake = () => { scr.classList.remove("idle"); clearTimeout(idleT); if (!v.paused) idleT = setTimeout(() => scr.classList.add("idle"), 2600); };
+    const toggle = () => { if (v.paused) { v.play().catch(() => {}); } else v.pause(); wake(); };
+    $("#vBig").addEventListener("click", toggle);
+    btn("vPlay").addEventListener("click", toggle);
+    $(".tv__tap", scr).addEventListener("click", () => { if (scr.classList.contains("idle")) wake(); else toggle(); });
+    scr.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") wake(); });
+    btn("vMute").addEventListener("click", () => { v.muted = !v.muted; btn("vMute").innerHTML = v.muted ? ICON.off : ICON.on; wake(); });
+    btn("vFull").addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (scr.requestFullscreen && !/iPhone|iPod/.test(navigator.userAgent)) scr.requestFullscreen().catch(() => v.webkitEnterFullscreen && v.webkitEnterFullscreen());
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone: the native full-screen player
+      wake();
+    });
+    const time = () => {
+      const d = v.duration || 0, c = v.currentTime || 0;
+      $("#vFill").style.width = d ? `${(c / d) * 100}%` : "0";
+      $("#vKnob").style.left = d ? `${(c / d) * 100}%` : "0";
+      $("#vTime").textContent = `${fmt(c)} / ${fmt(d)}`;
+    };
+    const buffered = () => { const d = v.duration, b = v.buffered; if (d && b.length) $("#vBuf").style.width = `${(b.end(b.length - 1) / d) * 100}%`; };
+    v.addEventListener("timeupdate", time);
+    v.addEventListener("loadedmetadata", () => { time(); buffered(); });
+    v.addEventListener("progress", buffered);
+    v.addEventListener("play", () => { paintBtns(); wake(); if (!audio.paused) { wanted = false; audio.pause(); toast("music paused for the cutscene 🎬"); } });
+    v.addEventListener("pause", () => { paintBtns(); wake(); });
+    v.addEventListener("ended", () => { paintBtns(); wake(); });
+    v.addEventListener("waiting", () => scr.classList.add("wait"));
+    ["playing", "canplay", "pause", "error"].forEach((ev) => v.addEventListener(ev, () => scr.classList.remove("wait")));
+    v.addEventListener("error", () => { if (!v.currentTime) $("#cutscene").hidden = true; });
+    const bar = $("#vSeek");
+    const seek = (e) => { const b = bar.getBoundingClientRect(); if (v.duration) { v.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * v.duration; time(); } wake(); };
+    bar.addEventListener("pointerdown", (e) => { seek(e); bar.setPointerCapture(e.pointerId); bar.onpointermove = seek; });
+    bar.addEventListener("pointerup", () => (bar.onpointermove = null));
+    bar.addEventListener("pointercancel", () => (bar.onpointermove = null));
+    // scrolling away pauses it (not while it is full screen)
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting && !v.paused && !document.fullscreenElement && !v.webkitDisplayingFullscreen) v.pause(); }, { threshold: 0.15 }).observe(scr);
+    paintBtns();
   }
 
   /* =====================================================================
@@ -1056,10 +1144,10 @@
       if (e.isIntersecting && !document.body.classList.contains("locked")) { achieve(secAch[e.target.id]); io2.unobserve(e.target); }
     }), { threshold: 0.35 });
     Object.keys(secAch).forEach((id) => io2.observe($(`#${id}`)));
-    // deal the UNO cards when the deck scrolls into view
+    // the game cases drop onto the shelf when it scrolls into view
     const io3 = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
-      $$(".uno", e.target).forEach((u) => u.classList.add("dealt"));
+      $$(".gcase", e.target).forEach((u) => u.classList.add("dealt"));
       sfx.flip();
       io3.disconnect();
     }), { threshold: 0.2 });
