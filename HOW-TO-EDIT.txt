@@ -24,7 +24,8 @@ MISSION 03  MEMORY VAULT
                          wide: "16 / 9" = a landscape tile across two columns
                          (use the photo's own shape, e.g. "4 / 3").
                          pos: "50% 0%" = which part of a tall photo stays in view.
-                         Delete a block to remove it.
+                         { note: { head, body, quest }, caption } = a text card
+                         instead of a photo. Delete a block to remove it.
 
 MISSION 04  SOUNDTRACK
   songs ................ short clips (best ~45 s) in assets/music/ song1-7.mp3,
@@ -48,6 +49,11 @@ MISSION 06  CUTSCENE
 
 FINAL LEVEL
   credits, finale.line, finale.note
+
+BONUS LEVEL  TREAT WHEEL (after the cake)
+  treat ................ question, options (the wheel), winners. It always lands on
+                         a winner after crawling up to the option right AFTER it in
+                         the list (the fake-out), so keep that order.
 
 TO RUN LOCALLY
   Double-clicking index.html mostly works, but songs/video behave best with a

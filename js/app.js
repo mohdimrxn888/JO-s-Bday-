@@ -101,6 +101,7 @@
     cut: ["Cutscene unlocked", 10, "🎬"],
     final: ["Final level reached", 10, "🏁"],
     wish: ["Wish granted", 100, "🎂"],
+    treat: ["Treat secured", 21, "🍽️"],
   };
   const got = new Set();
   function achieve(id) {
@@ -727,17 +728,31 @@
   const shown = () => C.memories.filter((m) => m.src);
   function initVault() {
     const wall = $("#wall"), r = rng("wall");
-    shown().forEach((m, k) => {
+    let k = -1;
+    C.memories.filter((m) => m.src || m.note).forEach((m, n) => {
       const f = document.createElement("figure");
+      if (m.note) {
+        f.className = "save save--note reveal";
+        f.style.setProperty("--r", `${between(r, -3, 3).toFixed(1)}deg`);
+        f.innerHTML = `<div class="save__tag"><span>SAVE ${String(n + 1).padStart(2, "0")}</span><span>!</span></div><div class="save__img"><span class="note__head">${esc(m.note.head || "")}</span><p class="note__body">${esc(m.note.body || "")}</p><span class="note__quest">${esc(m.note.quest || "")}</span></div><figcaption>${esc(m.caption || "")}</figcaption>`;
+        f.dataset.idx = -1;
+        f.dataset.note = "1";
+        wall.appendChild(f);
+        makeDraggable(f);
+        return;
+      }
+      k++;
       f.className = "save reveal" + (m.wide ? " save--wide" : "");
       f.style.setProperty("--r", `${between(r, -3, 3).toFixed(1)}deg`);
       if (m.wide) f.style.setProperty("--ar", m.wide === true ? "16 / 9" : m.wide);
       if (m.pos) f.style.setProperty("--pos", m.pos);
-      f.innerHTML = `<div class="save__tag"><span>SAVE ${String(k + 1).padStart(2, "0")}</span><span>★</span></div><div class="save__img"><img src="${esc(m.src)}" alt="${esc(m.caption)}" loading="lazy" decoding="async" /></div><figcaption>${esc(m.caption)}</figcaption>`;
+      f.innerHTML = `<div class="save__tag"><span>SAVE ${String(n + 1).padStart(2, "0")}</span><span>★</span></div><div class="save__img"><img src="${esc(m.src)}" alt="${esc(m.caption)}" loading="lazy" decoding="async" /></div><figcaption>${esc(m.caption)}</figcaption>`;
       f.dataset.idx = k;
       wall.appendChild(f);
       makeDraggable(f);
     });
+    const singles = $$(".save:not(.save--wide)", wall);
+    if (singles.length % 2) singles[singles.length - 1].classList.add("save--solo");
     $("#shuffleBtn").addEventListener("click", () => {
       sfx.flip();
       $$(".save", wall).forEach((p) => {
@@ -758,6 +773,7 @@
       clearTimeout(timer);
       if (dragging) { dragging = false; el.classList.remove("drag"); return; }
       if (!moved && el.dataset.idx >= 0) openLightbox(+el.dataset.idx);
+      else if (!moved && el.dataset.note) { el.classList.remove("glitch"); void el.offsetWidth; el.classList.add("glitch"); sfx.err(); toast("📸 side quest accepted: more pics with JO"); }
     };
     el.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "touch") return;
@@ -1078,6 +1094,87 @@
   }
 
   /* =====================================================================
+     BONUS LEVEL — the treat wheel (lovingly rigged)
+     ===================================================================== */
+  function initTreat() {
+    const T = C.treat;
+    if (!T || !T.options || T.options.length < 3) { $("#treat").hidden = true; return; }
+    if (T.question) $("#treatQ").textContent = T.question;
+    const opts = T.options, n = opts.length, seg = 360 / n;
+    const COLORS = [["#107c10", "#fff"], ["#f5c518", "#15171a"], ["#1f6fd6", "#fff"], ["#e3262f", "#fff"], ["#15171a", "#2bd94a"]];
+    const R = 148, cx = 150, cy = 150;
+    const pt = (a) => [cx + R * Math.sin((a * Math.PI) / 180), cy - R * Math.cos((a * Math.PI) / 180)];
+    let svg = "";
+    opts.forEach((o, i) => {
+      const [bg, fg] = COLORS[i % COLORS.length];
+      const [x0, y0] = pt(i * seg), [x1, y1] = pt((i + 1) * seg);
+      svg += `<path d="M${cx} ${cy}L${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${bg}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
+      // long names go on two lines
+      const words = o.split(" "), two = o.length > 11 && words.length > 1;
+      const cut = two ? Math.ceil(words.length / 2) : words.length;
+      const lines = two ? [words.slice(0, cut).join(" "), words.slice(cut).join(" ")] : [o];
+      const fs = two ? 11.5 : o.length > 9 ? 12.5 : 14;
+      const tsp = lines.map((l, j) => `<tspan x="${cx + R - 14}" dy="${j === 0 ? (lines.length > 1 ? "-0.55em" : "0") : "1.15em"}">${esc(l)}</tspan>`).join("");
+      svg += `<text y="${cy}" transform="rotate(${((i + 0.5) * seg - 90).toFixed(2)} ${cx} ${cy})" text-anchor="end" dominant-baseline="central" fill="${fg}" font-size="${fs}" class="wheel__lbl">${tsp}</text>`;
+    });
+    const disc = $("#wheelDisc"), btn = $("#spinBtn"), msg = $("#wheelMsg"), ptr = $(".wheel__ptr"), wheel = $("#wheel");
+    disc.innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">${svg}<circle cx="150" cy="150" r="149" fill="none" stroke="#fff" stroke-width="2"/></svg>`;
+    $(".wheel__lights").innerHTML = Array.from({ length: 20 }, (_, i) => `<i style="--a:${i * 18}deg"></i>`).join("");
+    const winners = (T.winners || []).map((w) => opts.indexOf(w)).filter((i) => i >= 0);
+    let rot = 0, spinning = false, turn = 0, last = -1;
+    const segAt = (r) => Math.floor((((-r % 360) + 360) % 360) / seg) % n;
+    // the rotation that puts the pointer f of the way into segment i (as seen while spinning), past `min`
+    const rotFor = (i, f, min) => { let r = -(i + f) * seg; r -= Math.floor((r - min) / 360) * 360; return r; };
+    const easeOut = (t) => 1 - Math.pow(1 - t, 4), easeInOut = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
+    const easeBack = (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+    const tick = () => { tone(1500 + Math.random() * 200, 0.018, "square", 0.025); ptr.classList.remove("tick"); void ptr.offsetWidth; ptr.classList.add("tick"); };
+    const paint = (r) => { rot = r; disc.style.transform = `rotate(${r.toFixed(2)}deg)`; const s = segAt(r); if (s !== last) { last = s; tick(); } };
+    paint(0);
+    function spin() {
+      if (spinning || !winners.length) return;
+      spinning = true;
+      btn.disabled = true;
+      wheel.classList.add("spinning");
+      wheel.classList.remove("won");
+      const w = winners[turn % winners.length], fake = (w + 1) % n;
+      turn++;
+      const r0 = rot;
+      const rA = rotFor(fake, 0.14, r0 + 360 * 6); // slows right down on the fake-out…
+      const rB = rA + 0.1 * seg; //                     …crawls to its very edge…
+      const rC = rotFor(w, 0.6, rB); //                 …then clicks over onto the winner
+      msg.innerHTML = "<small>spinning… no take-backsies 🤞</small>";
+      const steps = [[4300, r0, rA, easeOut], [1500, rA, rB, easeInOut], [650, rB, rC, easeBack]];
+      let si = 0, t0 = performance.now();
+      (function frame(now) {
+        const [dur, a, b, ease] = steps[si];
+        const t = Math.min(1, (now - t0) / dur);
+        paint(a + (b - a) * ease(t));
+        if (si === 0 && t > 0.82 && !msg.dataset.fake) { msg.dataset.fake = "1"; msg.innerHTML = `<b class="uhoh">${esc(opts[fake].toUpperCase())}?! 😱</b><small>wait wait wait…</small>`; }
+        if (t >= 1) { si++; t0 = now; }
+        if (si < steps.length) requestAnimationFrame(frame);
+        else done(w);
+      })(t0);
+    }
+    function done(w) {
+      spinning = false;
+      delete msg.dataset.fake;
+      btn.disabled = false;
+      btn.textContent = "AGAIN?";
+      wheel.classList.remove("spinning");
+      wheel.classList.add("won");
+      const name = esc(opts[w].toUpperCase());
+      const line = turn === 1 ? "The wheel has spoken, JO. No refunds, no excuses. 🍽️"
+        : turn === 2 ? "Oh, the wheel wants BOTH. Two treats it is. 😌"
+        : "Rigged? Never. The wheel just has good taste. 😇";
+      msg.innerHTML = `<b>${name} it is! 🎉</b><small>${line}</small>`;
+      sfx.fanfare();
+      burstAt(wheel, 120);
+      achieve("treat");
+    }
+    btn.addEventListener("click", spin);
+  }
+
+  /* =====================================================================
      FINAL LEVEL — candles + credits
      ===================================================================== */
   function initFinal() {
@@ -1215,6 +1312,7 @@
   initSquad();
   initVideo();
   initFinal();
+  initTreat();
   initScroll();
   initBoot();
 })();

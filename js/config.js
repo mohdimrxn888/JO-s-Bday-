@@ -81,9 +81,18 @@ window.BDAY = {
     { src: "assets/photos/squad-scrubs.jpg", caption: "squad in scrubs" },
     { src: "assets/photos/squad-campus.jpg", caption: "campus crew", wide: "16 / 9" },
     { src: "assets/photos/jo-bw.jpg", caption: "a classic, in black & white" },
-    { src: "assets/photos/jo-puffer.jpg", caption: "winter fit check" },
+    { src: "assets/photos/jo-glitch.jpg", caption: "face.exe has stopped working", pos: "50% 44%" },
     { src: "assets/photos/squad-trio.jpg", caption: "the trio", wide: "16 / 9" },
     { src: "assets/photos/jo-maroon-tee.jpg", caption: "caught experiencing mood swings" },
+    /* a note instead of a photo */
+    {
+      note: {
+        head: "📸 SAVE FILE INCOMPLETE",
+        body: "We need more photos together. Building this vault: 30% coding, 70% digging through our galleries for ONE pic with you in it. 😩",
+        quest: "LEVEL 22 QUEST: MORE SELFIES. STARTS AT THE TREAT 📸",
+      },
+      caption: "photo not found 🔍",
+    },
   ],
 
   /* ---------- MISSION 04: soundtrack ----------
@@ -118,7 +127,7 @@ window.BDAY = {
       ].join("\n\n"),
     },
     {
-      name: "Abhin", photo: "assets/photos/duo-abhin.jpg", fit: "whole", titleAt: "27%", edition: "Squad",
+      name: "Abhin", photo: "assets/photos/duo-abhin-hd.jpg", fit: "whole", titleAt: "27%", edition: "Squad",
       message: "Happy 21st, Jo! 🎂\n\nWishing you a year full of wins: in exams, in games and in life. May all those late nights pay off big. Proud of you, bro. Have a great one! 🙌",
     },
     {
@@ -166,6 +175,16 @@ window.BDAY = {
   /* ---------- MISSION 06: the birthday-wish video ---------- */
   /* src: "" hides this section. poster: the picture shown before PLAY. */
   video: { src: "assets/video/birthday-wish.mp4", poster: "assets/video/birthday-wish.jpg" },
+
+  /* ---------- BONUS LEVEL: the treat wheel ----------
+     It always lands on one of the winners, after crawling up to the option listed right AFTER
+     that winner (so it looks like it will stop on "No Treat" / "Mess Food"). Keep each winner
+     directly before its fake-out in this list. */
+  treat: {
+    question: "where are you taking us for the birthday treat, JO?",
+    options: ["Basaking", "Ali Baba", "No Treat", "KFC", "Faizal Shop", "Book Cafe", "Sulthan Ahmet", "Mess Food", "Local Fried Chicken", "Iris Cafe"],
+    winners: ["Ali Baba", "Sulthan Ahmet"],
+  },
 
   /* ---------- FINAL LEVEL: end credits ---------- */
   credits: [

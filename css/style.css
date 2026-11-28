@@ -355,7 +355,15 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 }
 .save--wide { grid-column: span 2; }
 /* phone: the last photo, if it is alone on its row, sits in the middle */
-@media (max-width: 639px) { .save:last-child:not(.save--wide) { grid-column: 1 / -1; justify-self: center; width: calc(50% - .45rem); } }
+@media (max-width: 639px) { .save--solo { grid-column: 1 / -1; justify-self: center; width: calc(50% - .45rem); } }
+/* the note card (a save file with no photo) */
+.save--note .save__img { container-type: inline-size; overflow: visible; display: grid; align-content: center; gap: 4cqw; padding: 6cqw 6cqw; text-align: left; background: radial-gradient(circle at 30% 18%, #133d1c, #06120a 78%); outline: 2px dashed rgba(43, 217, 74, .4); outline-offset: -6px; }
+.note__cam { display: flex; align-items: center; gap: .45rem; font-size: 1.5rem; line-height: 1; }
+.note__cam b { font: 400 1.25rem/1 var(--title); color: #e3262f; text-shadow: 2px 2px 0 #000; }
+.note__head { font: 400 4.3cqw/1.6 var(--px); color: #f5c518; }
+.note__body { margin: 0; font: 800 6.6cqw/1.3 var(--body); color: #e9f5ec; }
+.note__quest { font: 400 3.8cqw/1.65 var(--px); color: var(--g2); }
+.save--note.glitch .save__img { animation: rgb .4s steps(2) 2; }
 @media (hover: hover) { .save:hover { border-color: var(--g2); box-shadow: 0 16px 30px rgba(0, 0, 0, .45), var(--glow); } }
 .save.drag { transition: border-color .3s; cursor: grabbing; z-index: 20; box-shadow: 0 30px 60px rgba(0, 0, 0, .6), var(--glow); }
 .save__tag { display: flex; justify-content: space-between; font-family: var(--px); font-size: .45rem; color: var(--g2); padding: 2px 2px 7px; }
@@ -568,7 +576,31 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 }
 
 /* ---------------- FINAL ---------------- */
-#final { text-align: center; padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+#final { text-align: center; }
+/* ---------------- BONUS LEVEL: the treat wheel ---------------- */
+#treat { text-align: center; padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+.wheel { position: relative; width: min(360px, 84vw); aspect-ratio: 1; margin: 3.2rem auto 0; }
+.wheel::before { content: ""; position: absolute; inset: -16px; border-radius: 50%; background: radial-gradient(circle, transparent 69%, #2a1f05 70%, #5a4510 82%, #2a1f05 100%); box-shadow: 0 0 0 3px #f5c518, 0 0 40px rgba(245, 197, 24, .25), 0 30px 50px rgba(0, 0, 0, .6); }
+.wheel__disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; will-change: transform; box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .25); }
+.wheel__disc svg { width: 100%; height: 100%; display: block; }
+.wheel__lbl { font-family: var(--body); font-weight: 900; letter-spacing: .01em; }
+.wheel__lights { position: absolute; inset: 0; pointer-events: none; }
+.wheel__lights i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #fff6c8; box-shadow: 0 0 8px #f5c518, 0 0 14px rgba(245, 197, 24, .7); transform: rotate(var(--a)) translateY(calc(-1 * min(180px, 42vw) - 8px)); animation: bulb 1.1s steps(1) infinite; }
+.wheel__lights i:nth-child(even) { animation-delay: -.55s; }
+.wheel.spinning .wheel__lights i { animation-duration: .28s; }
+@keyframes bulb { 50% { background: #6b5a1c; box-shadow: none; } }
+.wheel__ptr { position: absolute; left: 50%; top: -30px; width: 40px; height: 52px; margin-left: -20px; z-index: 2; transform-origin: 50% 30%; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
+.wheel__ptr.tick { animation: ptrTick .14s ease-out; }
+@keyframes ptrTick { 40% { transform: rotate(-18deg); } }
+.wheel__btn { position: absolute; left: 36%; top: 36%; width: 28%; height: 28%; z-index: 2; border-radius: 50%; border: 5px solid #fff; color: #fff; cursor: pointer; font: 400 clamp(.95rem, 4.4vw, 1.2rem)/1 var(--title); letter-spacing: .04em; background: radial-gradient(circle at 35% 30%, #45e060, #107c10 72%); box-shadow: 0 6px 0 #0a4f0a, 0 0 26px rgba(43, 217, 74, .6); animation: hubPulse 1.6s ease-in-out infinite; }
+.wheel__btn:disabled { animation: none; filter: saturate(.6); cursor: default; }
+@keyframes hubPulse { 50% { transform: scale(1.07); } }
+.wheel__msg { margin: 2rem auto 0; min-height: 4.6em; max-width: 32ch; display: grid; gap: .35rem; justify-items: center; }
+.wheel__msg b { font: 400 clamp(1.4rem, 6.4vw, 2.1rem)/1.1 var(--title); color: var(--g2); text-shadow: var(--glow); }
+.wheel__msg b.uhoh { color: #ff5a5f; text-shadow: 0 0 14px rgba(255, 90, 95, .6); animation: shake .5s; }
+.wheel__msg small { font-size: 1rem; font-weight: 800; color: var(--muted); }
+.wheel.won .wheel__disc { animation: wonGlow 1.2s ease-in-out 3; }
+@keyframes wonGlow { 50% { box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .25), 0 0 40px rgba(43, 217, 74, .8); } }
 .cake { width: min(320px, 78vw); margin: 0 auto; }
 .cake svg { width: 100%; height: auto; overflow: visible; display: block; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .5)); }
 .cake .flame-hit { cursor: pointer; }
